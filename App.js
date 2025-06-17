@@ -4,8 +4,13 @@ import { StyleSheet, Text, View, TextInput, TouchableOpacity, Image, Alert } fro
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import axios from 'axios';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import Dashboard from './Dashboard'; // Import your Dashboard component
 
-export default function App() {
+const Stack = createNativeStackNavigator();
+
+function AppScreen({ navigation }) {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [email, setEmail] = useState('');
@@ -30,8 +35,11 @@ export default function App() {
         contactNumber,
         password,
       });
+      console.log(response);
       if (response.status === 201) {
         Alert.alert('Success', response.data.message || 'Registration successful!');
+        // Navigate to Dashboard upon successful signup
+        navigation.navigate('Dashboard');
       } else {
         Alert.alert('Error', response.data.message || 'Registration failed');
       }
@@ -82,6 +90,17 @@ export default function App() {
       </TouchableOpacity>
       <StatusBar style="light" />
     </LinearGradient>
+  );
+}
+
+export default function App() {
+  return (
+    <NavigationContainer>
+      <Stack.Navigator initialRouteName="AppScreen">
+        <Stack.Screen name="AppScreen" component={AppScreen} options={{ headerShown: false }} />
+        <Stack.Screen name="Dashboard" component={Dashboard} options={{ headerShown: false }} />
+      </Stack.Navigator>
+    </NavigationContainer>
   );
 }
 
