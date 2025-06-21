@@ -9,6 +9,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web"
   },
+  "proxy": "https://trusty-hamster-united.ngrok-free.app",
   "dependencies": {
     "@expo/metro-runtime": "~5.0.4",
     "@expo/vector-icons": "^14.1.0",
