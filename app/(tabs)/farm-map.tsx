@@ -1,0 +1,343 @@
+import React, { useState, useEffect } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Alert,
+  ScrollView,
+} from 'react-native';
+import MapView, { Polygon, Marker, PROVIDER_GOOGLE } from 'react-native-maps';
+import {
+  Layers,
+  Satellite,
+  Map as MapIcon,
+  ZoomIn,
+  ZoomOut,
+  Download,
+  Eye,
+  EyeOff,
+} from 'lucide-react-native';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { apiService } from '@/services/api';
+
+export default function FarmMapPage() {
+  const { language } = useLanguage();
+  const [mapType, setMapType] = useState('satellite');
+  const [visibleLayers, setVisibleLayers] = useState({
+    ndvi: true,
+    soil: false,
+    boundary: true,
+    hotspots: true,
+  });
+  const [boundaries, setBoundaries] = useState<Array<Array<{ latitude: number; longitude: number }>>>([]);
+
+  const farmCenter = {
+    latitude: 10.8248,
+    longitude: 78.7411,
+    latitudeDelta: 0.001,
+    longitudeDelta: 0.001,
+  };
+
+  const toggleLayer = (layerName: 'ndvi' | 'soil' | 'boundary' | 'hotspots') => {
+    setVisibleLayers(prev => ({
+      ...prev,
+      [layerName]: !prev[layerName],
+    }));
+  };
+
+  const getMarkerColor = (type: string) => {
+    switch (type) {
+      case 'high_ndvi':
+        return '#22c55e';
+      case 'low_ndvi':
+        return '#ef4444';
+      default:
+        return '#3b82f6';
+    }
+  };
+
+  useEffect(() => {
+    // Fetch boundaries from backend
+    apiService.getMapData().then((res) => {
+      setBoundaries(res.boundaries || []);
+    });
+  }, []);
+
+  return (
+    <View style={styles.container}>
+      {/* Header */}
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>
+          {language === 'ta' ? 'பண்ணை வரைபடம்' : 'Farm Map'}
+        </Text>
+        <TouchableOpacity
+          style={styles.mapTypeButton}
+          onPress={() => setMapType(mapType === 'satellite' ? 'standard' : 'satellite')}
+        >
+          {mapType === 'satellite' ? (
+            <MapIcon size={20} color="#ffffff" />
+          ) : (
+            <Satellite size={20} color="#ffffff" />
+          )}
+        </TouchableOpacity>
+      </View>
+
+      {/* Map */}
+      <MapView
+        provider={PROVIDER_GOOGLE}
+        style={styles.map}
+        initialRegion={farmCenter}
+        mapType={mapType as any}
+      >
+        {/* Render all boundaries */}
+        {visibleLayers.boundary &&
+          boundaries.map((boundary, idx) => (
+            <Polygon
+              key={idx}
+              coordinates={boundary}
+              strokeColor="#22c55e"
+              strokeWidth={3}
+              fillColor="rgba(34, 197, 94, 0.2)"
+            />
+          ))}
+      </MapView>
+
+      {/* Layer Controls */}
+      <ScrollView
+        horizontal
+        style={styles.layerControls}
+        showsHorizontalScrollIndicator={false}
+      >
+        <TouchableOpacity
+          style={[
+            styles.layerButton,
+            visibleLayers.ndvi && styles.layerButtonActive,
+          ]}
+          onPress={() => toggleLayer('ndvi')}
+        >
+          <View style={[styles.layerIndicator, { backgroundColor: '#22c55e' }]} />
+          <Text style={styles.layerText}>
+            {language === 'ta' ? 'NDVI' : 'NDVI'}
+          </Text>
+          {visibleLayers.ndvi ? (
+            <Eye size={14} color="#22c55e" />
+          ) : (
+            <EyeOff size={14} color="#64748b" />
+          )}
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[
+            styles.layerButton,
+            visibleLayers.soil && styles.layerButtonActive,
+          ]}
+          onPress={() => toggleLayer('soil')}
+        >
+          <View style={[styles.layerIndicator, { backgroundColor: '#8b5cf6' }]} />
+          <Text style={styles.layerText}>
+            {language === 'ta' ? 'மண்' : 'Soil'}
+          </Text>
+          {visibleLayers.soil ? (
+            <Eye size={14} color="#8b5cf6" />
+          ) : (
+            <EyeOff size={14} color="#64748b" />
+          )}
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[
+            styles.layerButton,
+            visibleLayers.boundary && styles.layerButtonActive,
+          ]}
+          onPress={() => toggleLayer('boundary')}
+        >
+          <View style={[styles.layerIndicator, { backgroundColor: '#3b82f6' }]} />
+          <Text style={styles.layerText}>
+            {language === 'ta' ? 'எல்லை' : 'Boundary'}
+          </Text>
+          {visibleLayers.boundary ? (
+            <Eye size={14} color="#3b82f6" />
+          ) : (
+            <EyeOff size={14} color="#64748b" />
+          )}
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[
+            styles.layerButton,
+            visibleLayers.hotspots && styles.layerButtonActive,
+          ]}
+          onPress={() => toggleLayer('hotspots')}
+        >
+          <View style={[styles.layerIndicator, { backgroundColor: '#f59e0b' }]} />
+          <Text style={styles.layerText}>
+            {language === 'ta' ? 'முக்கிய பகுதிகள்' : 'Hotspots'}
+          </Text>
+          {visibleLayers.hotspots ? (
+            <Eye size={14} color="#f59e0b" />
+          ) : (
+            <EyeOff size={14} color="#64748b" />
+          )}
+        </TouchableOpacity>
+      </ScrollView>
+
+      {/* Map Info Panel */}
+      <View style={styles.infoPanel}>
+        <View style={styles.infoRow}>
+          <Text style={styles.infoLabel}>
+            {language === 'ta' ? 'பண்ணை பரப்பளவு:' : 'Farm Area:'}
+          </Text>
+          <Text style={styles.infoValue}>2.3 acres</Text>
+        </View>
+        <View style={styles.infoRow}>
+          <Text style={styles.infoLabel}>
+            {language === 'ta' ? 'சராசரி NDVI:' : 'Average NDVI:'}
+          </Text>
+          <Text style={[styles.infoValue, { color: '#22c55e' }]}>0.42</Text>
+        </View>
+        <View style={styles.infoRow}>
+          <Text style={styles.infoLabel}>
+            {language === 'ta' ? 'கடைசி புதுப்பித்தல்:' : 'Last Updated:'}
+          </Text>
+          <Text style={styles.infoValue}>2 hours ago</Text>
+        </View>
+      </View>
+
+      {/* Action Buttons */}
+      <View style={styles.actionButtons}>
+        <TouchableOpacity style={styles.actionButton}>
+          <Download size={16} color="#ffffff" />
+          <Text style={styles.actionButtonText}>
+            {language === 'ta' ? 'பதிவிறக்கம்' : 'Download'}
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={[styles.actionButton, styles.secondaryButton]}>
+          <Layers size={16} color="#374151" />
+          <Text style={[styles.actionButtonText, { color: '#374151' }]}>
+            {language === 'ta' ? 'அடுக்குகள்' : 'Layers'}
+          </Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#f8fafc',
+  },
+  header: {
+    backgroundColor: '#22c55e',
+    paddingTop: 50,
+    paddingBottom: 16,
+    paddingHorizontal: 20,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  headerTitle: {
+    color: '#ffffff',
+    fontSize: 20,
+    fontWeight: 'bold',
+  },
+  mapTypeButton: {
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    padding: 8,
+    borderRadius: 20,
+  },
+  map: {
+    flex: 1,
+  },
+  layerControls: {
+    position: 'absolute',
+    top: 100,
+    left: 0,
+    right: 0,
+    paddingHorizontal: 16,
+  },
+  layerButton: {
+    backgroundColor: '#ffffff',
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 20,
+    marginRight: 8,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+    gap: 6,
+  },
+  layerButtonActive: {
+    backgroundColor: '#f0fdf4',
+    borderWidth: 1,
+    borderColor: '#22c55e',
+  },
+  layerIndicator: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+  },
+  layerText: {
+    fontSize: 12,
+    fontWeight: '500',
+    color: '#374151',
+  },
+  infoPanel: {
+    backgroundColor: '#ffffff',
+    margin: 16,
+    padding: 16,
+    borderRadius: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  infoRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  infoLabel: {
+    fontSize: 14,
+    color: '#64748b',
+    fontWeight: '500',
+  },
+  infoValue: {
+    fontSize: 14,
+    color: '#1f2937',
+    fontWeight: 'bold',
+  },
+  actionButtons: {
+    flexDirection: 'row',
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingBottom: 16,
+  },
+  actionButton: {
+    flex: 1,
+    backgroundColor: '#22c55e',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 12,
+    borderRadius: 12,
+    gap: 8,
+  },
+  secondaryButton: {
+    backgroundColor: '#ffffff',
+    borderWidth: 1,
+    borderColor: '#e5e7eb',
+  },
+  actionButtonText: {
+    color: '#ffffff',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+});
