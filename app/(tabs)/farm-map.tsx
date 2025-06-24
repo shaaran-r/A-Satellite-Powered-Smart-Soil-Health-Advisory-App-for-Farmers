@@ -33,12 +33,13 @@ export default function FarmMapPage() {
   });
   const [boundaries, setBoundaries] = useState<Array<Array<{ latitude: number; longitude: number }>>>([]);
   const { userId, updateLocation } = useAuth();
-  const [farmCenter, setFarmCenter] = useState({
-    latitude: 10.8248,
-    longitude: 78.7411,
-    latitudeDelta: 0.001,
-    longitudeDelta: 0.001,
-  });
+  const [farmCenter, setFarmCenter] = useState<{
+    latitude: number;
+    longitude: number;
+    latitudeDelta: number;
+    longitudeDelta: number;
+  } | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   const toggleLayer = (layerName: 'ndvi' | 'soil' | 'boundary' | 'hotspots') => {
     setVisibleLayers(prev => ({
@@ -60,6 +61,7 @@ export default function FarmMapPage() {
 
   useEffect(() => {
     if (userId) {
+      setIsLoading(true);
       apiService.getMapDataForUser(userId).then((res) => {
         setBoundaries(res.boundary ? [res.boundary] : []);
         // Set farmCenter from centroid if available
@@ -74,16 +76,31 @@ export default function FarmMapPage() {
               latitudeDelta: 0.001,
               longitudeDelta: 0.001,
             });
+          } else {
+            setFarmCenter({
+              latitude: 10.8248,
+              longitude: 78.7411,
+              latitudeDelta: 0.001,
+              longitudeDelta: 0.001,
+            });
           }
+        } else {
+          setFarmCenter({
+            latitude: 10.8248,
+            longitude: 78.7411,
+            latitudeDelta: 0.001,
+            longitudeDelta: 0.001,
+          });
         }
         // Update AuthContext location from landDetails
         if (res.landDetails) {
           updateLocation({
             taluk_name: res.landDetails.taluk_name,
             taluk_tamil_name: res.landDetails.taluk_tamil_name,
-            village: res.landDetails.village_name,
+            district: res.landDetails.district_name,
           });
         }
+        setIsLoading(false);
       });
     }
   }, [userId]);
@@ -108,24 +125,31 @@ export default function FarmMapPage() {
       </View>
 
       {/* Map */}
-      <MapView
-        provider={PROVIDER_GOOGLE}
-        style={styles.map}
-        initialRegion={farmCenter}
-        mapType={mapType as any}
-      >
-        {/* Render all boundaries */}
-        {visibleLayers.boundary &&
-          boundaries.map((boundary, idx) => (
-            <Polygon
-              key={idx}
-              coordinates={boundary}
-              strokeColor="#22c55e"
-              strokeWidth={3}
-              fillColor="rgba(34, 197, 94, 0.2)"
-            />
-          ))}
-      </MapView>
+      {!isLoading && farmCenter && (
+        <MapView
+          provider={PROVIDER_GOOGLE}
+          style={styles.map}
+          initialRegion={farmCenter}
+          mapType={mapType as any}
+        >
+          {/* Render all boundaries */}
+          {visibleLayers.boundary &&
+            boundaries.map((boundary, idx) => (
+              <Polygon
+                key={idx}
+                coordinates={boundary}
+                strokeColor="#22c55e"
+                strokeWidth={3}
+                fillColor="rgba(34, 197, 94, 0.2)"
+              />
+            ))}
+        </MapView>
+      )}
+      {isLoading && (
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+          <Text>{language === 'ta' ? 'வரைபடம் ஏற்றப்படுகிறது...' : 'Loading map...'}</Text>
+        </View>
+      )}
 
       {/* Layer Controls */}
       <ScrollView

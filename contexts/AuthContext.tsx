@@ -5,7 +5,7 @@ interface User {
   id: string;
   name: string;
   phone: string;
-  village: string;
+  district: string;
   farms: any[];
   taluk_name: string;
   taluk_tamil_name: string;
@@ -17,14 +17,14 @@ interface AuthContextType {
   login: (userId: string) => Promise<void>;
   logout: () => void;
   isAuthenticated: boolean;
-  updateLocation: (location: Partial<Pick<User, 'taluk_name' | 'taluk_tamil_name' | 'village'>>) => void;
+  updateLocation: (location: Partial<Pick<User, 'taluk_name' | 'taluk_tamil_name' | 'district'>>) => void;
 }
 
 const DUMMY_USER: User = {
   id: '1',
   name: 'Raman Kumar',
   phone: '+91 9876543210',
-  village: 'Tiruvallur',
+  district: '',
   farms: [],
   taluk_name: 'Sholinganallur',
   taluk_tamil_name: 'சோழிங்கநல்லூர்',
@@ -50,7 +50,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         id: uid,
         name: userData?.username || DUMMY_USER.name,
         phone: userData?.phone || DUMMY_USER.phone,
-        village: userData?.village || DUMMY_USER.village,
+        district: userData?.village || DUMMY_USER.district,
         farms: userData?.farms || DUMMY_USER.farms,
         taluk_name: userData?.taluk_name || DUMMY_USER.taluk_name,
         taluk_tamil_name: userData?.taluk_tamil_name || DUMMY_USER.taluk_tamil_name,
@@ -71,7 +71,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const isAuthenticated = user !== null;
 
   // Update user's location fields
-  const updateLocation = (location: Partial<Pick<User, 'taluk_name' | 'taluk_tamil_name' | 'village'>>) => {
+  const updateLocation = (location: Partial<Pick<User, 'taluk_name' | 'taluk_tamil_name' | 'district'>>) => {
     setUser(prev => prev ? {
       ...prev,
       ...location,

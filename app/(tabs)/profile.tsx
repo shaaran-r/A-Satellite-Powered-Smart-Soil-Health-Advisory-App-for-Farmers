@@ -20,7 +20,7 @@ export default function ProfilePage() {
     name: 'Raman Kumar',
     phone: '+91 9876543210',
     village: 'Tiruvallur',
-    district: 'Tiruvallur',
+    district: 'Chennai',
     state: 'Tamil Nadu',
     farmSize: '2.3',
     cropHistory: ['Rice', 'Sugarcane', 'Cotton'],
@@ -93,9 +93,9 @@ export default function ProfilePage() {
           <User size={40} color="#22c55e" />
         </View>
         <View style={styles.profileInfo}>
-          <Text style={styles.profileName}>{profileData.name}</Text>
+          <Text style={styles.profileName}>{user?.name}</Text>
           <Text style={styles.profileSubtext}>
-            {language === 'ta' ? 'விவசாயி' : 'Farmer'} • {profileData.village}
+            {language === 'ta' ? 'விவசாயி' : 'Farmer'} • {user?.taluk_name}
           </Text>
         </View>
       </View>
@@ -121,7 +121,7 @@ export default function ProfilePage() {
                 onChangeText={(text) => setProfileData({...profileData, name: text})}
               />
             ) : (
-              <Text style={styles.infoValue}>{profileData.name}</Text>
+              <Text style={styles.infoValue}>{user?.name}</Text>
             )}
           </View>
 
@@ -139,7 +139,7 @@ export default function ProfilePage() {
                 onChangeText={(text) => setProfileData({...profileData, phone: text})}
               />
             ) : (
-              <Text style={styles.infoValue}>{profileData.phone}</Text>
+              <Text style={styles.infoValue}>{user?.phone}</Text>
             )}
           </View>
 
@@ -151,7 +151,7 @@ export default function ProfilePage() {
               </Text>
             </View>
             <Text style={styles.infoValue}>
-              {profileData.village}, {profileData.district}, {profileData.state}
+              {user?.taluk_name}, {user?.district}, {profileData.state}
             </Text>
           </View>
 
