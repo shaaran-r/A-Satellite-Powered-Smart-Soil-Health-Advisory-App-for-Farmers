@@ -5,6 +5,7 @@ const qs = require('querystring');
 const axios = require('axios');
 const admin = require('firebase-admin');
 const path = require('path');
+const crypto = require('crypto');
 
 // Initialize Firebase Admin
 const serviceAccount = require('./firebase.json');
@@ -487,31 +488,103 @@ app.get('/health', (req, res) => {
 // Add this endpoint after your other API routes
 app.get('/api/mapData', async (req, res) => {
   try {
-    const snapshot = await db.ref('landDetails').once('value');
-    const data = snapshot.val() || {};
-    // Convert to array of boundaries
-    const boundaries = Object.values(data)
-      .map((entry) => {
-        // Parse geojson_geom if present
-        if (entry.data && entry.data.geojson_geom) {
-          try {
-            const geo = JSON.parse(entry.data.geojson_geom);
-            // For MultiPolygon, flatten all coordinates
-            if (geo.type === 'MultiPolygon') {
-              // Return as array of [lat, lon] objects
-              return geo.coordinates.flat(2).map(([lon, lat]) => ({
-                latitude: lat,
-                longitude: lon,
-              }));
-            }
-          } catch (e) {
-            // ignore parse errors
-          }
+    const { userId } = req.query;
+    if (!userId) return res.status(400).json({ error: 'userId required' });
+
+    // Get user's lat/lon
+    const locSnap = await db.ref(`userLocations/${userId}`).once('value');
+    const loc = locSnap.val();
+    if (!loc) return res.status(404).json({ error: 'No location for user' });
+
+    // Prepare Firebase-safe key
+    const safeLat = loc.latitude.toString().replace(/\./g, '_');
+    const safeLon = loc.longitude.toString().replace(/\./g, '_');
+    const key = `${safeLat}_${safeLon}`;
+
+    // Get land details
+    const landSnap = await db.ref(`landDetails/${key}`).once('value');
+    const land = landSnap.val();
+    if (!land) return res.status(404).json({ error: 'No land details for user location' });
+
+    // Parse geojson_geom for boundary
+    let boundary = [];
+    if (land.data && land.data.geojson_geom) {
+      try {
+        const geo = JSON.parse(land.data.geojson_geom);
+        if (geo.type === 'MultiPolygon') {
+          boundary = geo.coordinates.flat(2).map(([lon, lat]) => ({
+            latitude: lat,
+            longitude: lon,
+          }));
         }
-        return null;
-      })
-      .filter(Boolean); // Remove nulls
-    res.json({ boundaries });
+      } catch (e) {}
+    }
+    console.log(land.data,userId);
+    res.json({ boundary, landDetails: land.data });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Signup endpoint
+app.post('/api/signup', async (req, res) => {
+  try {
+    const { username, phone, password } = req.body;
+    if (!username || !phone || !password) {
+      return res.status(400).json({ error: 'All fields are required' });
+    }
+
+    // Check if user with this phone already exists
+    const usersSnapshot = await db.ref('users').orderByChild('phone').equalTo(phone).once('value');
+    const users = usersSnapshot.val();
+
+    if (users) {
+      // User exists, return existing userId
+      const existingUserId = Object.keys(users)[0];
+      return res.json({ success: true, userId: existingUserId, alreadyExists: true });
+    }
+
+    // Generate a userId (token)
+    const userId = crypto.randomBytes(16).toString('hex');
+
+    // Hash the password (for demo, use plain text; for production, use bcrypt)
+    const hashedPassword = password; // Replace with hash in production
+
+    // Store in Firebase
+    await db.ref(`users/${userId}`).set({
+      username,
+      phone,
+      password: hashedPassword,
+      createdAt: new Date().toISOString(),
+    });
+
+    res.json({ success: true, userId, alreadyExists: false });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Get user data
+app.get('/api/users/:userId', async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const snapshot = await db.ref(`users/${userId}`).once('value');
+    const user = snapshot.val();
+    if (!user) return res.status(404).json({ error: 'User not found' });
+    res.json(user);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Save user location
+app.post('/api/users/:userId/location', async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const { latitude, longitude } = req.body;
+    if (!latitude || !longitude) return res.status(400).json({ error: 'lat/lon required' });
+    await db.ref(`userLocations/${userId}`).set({ latitude, longitude });
+    res.json({ success: true });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

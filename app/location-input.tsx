@@ -14,6 +14,7 @@ import { MapPin, Search, Upload, Navigation, CircleCheck as CheckCircle, CreditC
 import { useLanguage } from '@/contexts/LanguageContext';
 import { router } from 'expo-router';
 import { apiService } from '@/services/api';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function LocationInputPage() {
   const { language } = useLanguage();
@@ -23,6 +24,7 @@ export default function LocationInputPage() {
   const [inputMethod, setInputMethod] = useState<'gps' | 'search' | 'draw' | 'upload'>('gps');
   const [farmBoundary, setFarmBoundary] = useState<LatLng[]>([]);
   const [isDrawing, setIsDrawing] = useState(false);
+  const { userId } = useAuth();
 
   useEffect(() => {
     getCurrentLocation();
@@ -123,14 +125,16 @@ export default function LocationInputPage() {
         selectedLocation.longitude
       );
 
-      if (result.stored) {
+      if (result.stored && userId) {
+        // Store lat/lon under userId
+        await apiService.saveUserLocation(userId, selectedLocation.latitude, selectedLocation.longitude);
         Alert.alert(
           language === 'ta' ? 'வெற்றி' : 'Success',
           language === 'ta' ? 'தரவு வெற்றிகரமாக சேமிக்கப்பட்டது' : 'Data stored successfully',
           [
             {
               text: language === 'ta' ? 'சரி' : 'OK',
-              onPress: () => router.push('/(tabs)/index')
+              onPress: () => router.push('./(tabs)/index')
             }
           ]
         );

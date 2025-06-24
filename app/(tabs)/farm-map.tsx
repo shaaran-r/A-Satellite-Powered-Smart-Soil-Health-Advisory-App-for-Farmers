@@ -20,6 +20,7 @@ import {
 } from 'lucide-react-native';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { apiService } from '@/services/api';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function FarmMapPage() {
   const { language } = useLanguage();
@@ -31,13 +32,13 @@ export default function FarmMapPage() {
     hotspots: true,
   });
   const [boundaries, setBoundaries] = useState<Array<Array<{ latitude: number; longitude: number }>>>([]);
-
-  const farmCenter = {
+  const { userId, updateLocation } = useAuth();
+  const [farmCenter, setFarmCenter] = useState({
     latitude: 10.8248,
     longitude: 78.7411,
     latitudeDelta: 0.001,
     longitudeDelta: 0.001,
-  };
+  });
 
   const toggleLayer = (layerName: 'ndvi' | 'soil' | 'boundary' | 'hotspots') => {
     setVisibleLayers(prev => ({
@@ -58,11 +59,34 @@ export default function FarmMapPage() {
   };
 
   useEffect(() => {
-    // Fetch boundaries from backend
-    apiService.getMapData().then((res) => {
-      setBoundaries(res.boundaries || []);
-    });
-  }, []);
+    if (userId) {
+      apiService.getMapDataForUser(userId).then((res) => {
+        setBoundaries(res.boundary ? [res.boundary] : []);
+        // Set farmCenter from centroid if available
+        if (res.landDetails && res.landDetails.centroid) {
+          const [latStr, lonStr] = res.landDetails.centroid.split(',');
+          const lat = parseFloat(latStr);
+          const lon = parseFloat(lonStr);
+          if (!isNaN(lat) && !isNaN(lon)) {
+            setFarmCenter({
+              latitude: lat,
+              longitude: lon,
+              latitudeDelta: 0.001,
+              longitudeDelta: 0.001,
+            });
+          }
+        }
+        // Update AuthContext location from landDetails
+        if (res.landDetails) {
+          updateLocation({
+            taluk_name: res.landDetails.taluk_name,
+            taluk_tamil_name: res.landDetails.taluk_tamil_name,
+            village: res.landDetails.village_name,
+          });
+        }
+      });
+    }
+  }, [userId]);
 
   return (
     <View style={styles.container}>

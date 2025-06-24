@@ -89,6 +89,29 @@ class ApiService {
   async getMapData() {
     return this.makeRequest('/mapData');
   }
+
+  // Signup
+  async signup(username: string, phone: string, password: string) {
+    return this.makeRequest('/signup', {
+      method: 'POST',
+      body: JSON.stringify({ username, phone, password }),
+    });
+  }
+
+  async getUser(userId: string) {
+    return this.makeRequest(`/users/${userId}`);
+  }
+
+  async saveUserLocation(userId: string, latitude: number, longitude: number) {
+    return this.makeRequest(`/users/${userId}/location`, {
+      method: 'POST',
+      body: JSON.stringify({ latitude, longitude }),
+    });
+  }
+
+  async getMapDataForUser(userId: string) {
+    return this.makeRequest(`/mapData?userId=${userId}`);
+  }
 }
 
 export const apiService = new ApiService();
