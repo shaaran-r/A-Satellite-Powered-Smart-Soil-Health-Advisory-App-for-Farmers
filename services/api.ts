@@ -112,6 +112,13 @@ class ApiService {
   async getMapDataForUser(userId: string) {
     return this.makeRequest(`/mapData?userId=${userId}`);
   }
+
+  async getNdvi(boundary: Array<{ latitude: number; longitude: number }>) {
+    return this.makeRequest('/ndvi', {
+      method: 'POST',
+      body: JSON.stringify({ boundary }),
+    });
+  }
 }
 
 export const apiService = new ApiService();

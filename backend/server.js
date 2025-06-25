@@ -590,6 +590,23 @@ app.post('/api/users/:userId/location', async (req, res) => {
   }
 });
 
+app.post('/api/ndvi', async (req, res)=>{
+  const boundary = req.body.boundary;
+  subprocess.exec(`python3 ./ndvi.py '${JSON.stringify(boundary)}'`, (error, stdout, stderr) => {
+    if (error) {
+      console.error(`exec error: ${error}`);
+      return res.status(500).json({ error: 'Failed to calculate NDVI' });
+    }
+    try {
+      const result = JSON.parse(stdout);
+      res.json(result);
+    } catch (parseError) {
+      console.error(`JSON parse error: ${parseError}`);
+      res.status(500).json({ error: 'Failed to parse NDVI result' });
+    }
+  });
+})
+
 // Start server
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
