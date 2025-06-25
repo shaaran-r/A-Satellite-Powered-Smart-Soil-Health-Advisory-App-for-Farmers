@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -21,6 +21,7 @@ import {
 import { useLanguage } from '@/contexts/LanguageContext';
 import { apiService } from '@/services/api';
 import { useAuth } from '@/contexts/AuthContext';
+import { useFocusEffect } from '@react-navigation/native';
 
 export default function FarmMapPage() {
   const { language } = useLanguage();
@@ -59,23 +60,32 @@ export default function FarmMapPage() {
     }
   };
 
-  useEffect(() => {
-    if (userId) {
-      setIsLoading(true);
-      apiService.getMapDataForUser(userId).then((res) => {
-        setBoundaries(res.boundary ? [res.boundary] : []);
-        // Set farmCenter from centroid if available
-        if (res.landDetails && res.landDetails.centroid) {
-          const [latStr, lonStr] = res.landDetails.centroid.split(',');
-          const lat = parseFloat(latStr);
-          const lon = parseFloat(lonStr);
-          if (!isNaN(lat) && !isNaN(lon)) {
-            setFarmCenter({
-              latitude: lat,
-              longitude: lon,
-              latitudeDelta: 0.001,
-              longitudeDelta: 0.001,
-            });
+  useFocusEffect(
+    React.useCallback(() => {
+      if (userId) {
+        setIsLoading(true);
+        apiService.getMapDataForUser(userId).then((res) => {
+          setBoundaries(res.boundary ? [res.boundary] : []);
+          let farmLocation = { latitude: 10.8248, longitude: 78.7411 };
+          if (res.landDetails && res.landDetails.centroid) {
+            const [latStr, lonStr] = res.landDetails.centroid.split(',');
+            const lat = parseFloat(latStr);
+            const lon = parseFloat(lonStr);
+            if (!isNaN(lat) && !isNaN(lon)) {
+              farmLocation = { latitude: lat, longitude: lon };
+              setFarmCenter({
+                ...farmLocation,
+                latitudeDelta: 0.001,
+                longitudeDelta: 0.001,
+              });
+            } else {
+              setFarmCenter({
+                latitude: 10.8248,
+                longitude: 78.7411,
+                latitudeDelta: 0.001,
+                longitudeDelta: 0.001,
+              });
+            }
           } else {
             setFarmCenter({
               latitude: 10.8248,
@@ -84,26 +94,18 @@ export default function FarmMapPage() {
               longitudeDelta: 0.001,
             });
           }
-        } else {
-          setFarmCenter({
-            latitude: 10.8248,
-            longitude: 78.7411,
-            latitudeDelta: 0.001,
-            longitudeDelta: 0.001,
-          });
-        }
-        // Update AuthContext location from landDetails
-        if (res.landDetails) {
           updateLocation({
-            taluk_name: res.landDetails.taluk_name,
-            taluk_tamil_name: res.landDetails.taluk_tamil_name,
-            district: res.landDetails.district_name,
+            taluk_name: res.landDetails?.taluk_name,
+            taluk_tamil_name: res.landDetails?.taluk_tamil_name,
+            district: res.landDetails?.district_name,
+            boundary: res.boundary,
+            location: farmLocation,
           });
-        }
-        setIsLoading(false);
-      });
-    }
-  }, [userId]);
+          setIsLoading(false);
+        });
+      }
+    }, [userId])
+  );
 
   return (
     <View style={styles.container}>
@@ -129,7 +131,7 @@ export default function FarmMapPage() {
         <MapView
           provider={PROVIDER_GOOGLE}
           style={styles.map}
-          initialRegion={farmCenter}
+          region={farmCenter}
           mapType={mapType as any}
         >
           {/* Render all boundaries */}

@@ -34,11 +34,11 @@ export default function HomePage() {
   });
 
   const handleGetAdvisory = () => {
-    router.push('/recommendations');
+    router.push('./recommendations');
   };
 
   const handleCheckCreditScore = () => {
-    router.push('/credit-score');
+    router.push('./credit-score');
   };
 
   const handleAddFarm = () => {
@@ -46,7 +46,7 @@ export default function HomePage() {
   };
 
   const handleUploadPhoto = () => {
-    router.push('/disease-detection');
+    router.push('./disease-detection');
   };
 
   const getHealthColor = (ndvi: number) => {

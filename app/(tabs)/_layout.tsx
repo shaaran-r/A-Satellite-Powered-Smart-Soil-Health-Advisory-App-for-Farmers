@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { Chrome as Home, MapPin, ChartBar as BarChart3, User, Settings } from 'lucide-react-native';
+import { Chrome as Home, MapPin, ChartBar,LogIn as BarChart3, User, Settings,LogIn } from 'lucide-react-native';
 
 export default function TabLayout() {
   return (
@@ -17,6 +17,15 @@ export default function TabLayout() {
           height: 60,
         },
       }}>
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: 'Sign In',
+          tabBarIcon: ({ size, color }) => (
+            <LogIn size={size} color={color} />
+          ),
+        }}
+      />
       <Tabs.Screen
         name="home"
         options={{
@@ -40,7 +49,7 @@ export default function TabLayout() {
         options={{
           title: 'Analytics',
           tabBarIcon: ({ size, color }) => (
-            <BarChart3 size={size} color={color} />
+            <ChartBar size={size} color={color} />
           ),
         }}
       />

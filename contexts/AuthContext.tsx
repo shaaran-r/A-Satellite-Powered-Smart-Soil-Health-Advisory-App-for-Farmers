@@ -9,6 +9,11 @@ interface User {
   farms: any[];
   taluk_name: string;
   taluk_tamil_name: string;
+  boundary?: Array<{ latitude: number; longitude: number }>;
+  location?: {
+    latitude: number;
+    longitude: number;
+  };
 }
 
 interface AuthContextType {
@@ -17,7 +22,7 @@ interface AuthContextType {
   login: (userId: string) => Promise<void>;
   logout: () => void;
   isAuthenticated: boolean;
-  updateLocation: (location: Partial<Pick<User, 'taluk_name' | 'taluk_tamil_name' | 'district'>>) => void;
+  updateLocation: (location: Partial<Pick<User, 'taluk_name' | 'taluk_tamil_name' | 'district' | 'boundary' | 'location'>>) => void;
 }
 
 const DUMMY_USER: User = {
@@ -28,6 +33,11 @@ const DUMMY_USER: User = {
   farms: [],
   taluk_name: 'Sholinganallur',
   taluk_tamil_name: 'சோழிங்கநல்லூர்',
+  boundary: [],
+  location: {
+    latitude: 10.8248,
+    longitude: 78.7411,
+  },
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -54,6 +64,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
         farms: userData?.farms || DUMMY_USER.farms,
         taluk_name: userData?.taluk_name || DUMMY_USER.taluk_name,
         taluk_tamil_name: userData?.taluk_tamil_name || DUMMY_USER.taluk_tamil_name,
+        boundary: userData?.boundary || DUMMY_USER.boundary,
+        location: userData?.location || DUMMY_USER.location,
       });
       setUserId(uid);
     } catch (error) {
@@ -70,8 +82,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const isAuthenticated = user !== null;
 
-  // Update user's location fields
-  const updateLocation = (location: Partial<Pick<User, 'taluk_name' | 'taluk_tamil_name' | 'district'>>) => {
+  // Update user's location fields, boundary, and centroid
+  const updateLocation = (location: Partial<Pick<User, 'taluk_name' | 'taluk_tamil_name' | 'district' | 'boundary' | 'location'>>) => {
     setUser(prev => prev ? {
       ...prev,
       ...location,
