@@ -44,11 +44,7 @@ class ApiService {
     const params = dateRange ? `?start=${dateRange.start}&end=${dateRange.end}` : '';
     return this.makeRequest(`/farms/${farmId}/ndvi${params}`);
   }
-
-  async getSatelliteImagery(farmId: string) {
-    return this.makeRequest(`/farms/${farmId}/satellite`);
-  }
-
+ 
   // Soil Information
   async getSoilData(farmId: string) {
     return this.makeRequest(`/farms/${farmId}/soil`);
@@ -91,10 +87,10 @@ class ApiService {
   }
 
   // Signup
-  async signup(username: string, phone: string, password: string) {
+  async signup(username: string, phone: string, password: string, newUser :boolean = false) {
     return this.makeRequest('/signup', {
       method: 'POST',
-      body: JSON.stringify({ username, phone, password }),
+      body: JSON.stringify({ username, phone, password, newUser }),
     });
   }
 

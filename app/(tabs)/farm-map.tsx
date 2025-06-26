@@ -22,6 +22,9 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { apiService } from '@/services/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { useFocusEffect } from '@react-navigation/native';
+import dayjs from 'dayjs';
+import relativeTime from 'dayjs/plugin/relativeTime';
+dayjs.extend(relativeTime);
 
 export default function FarmMapPage() {
   const { language } = useLanguage();
@@ -41,6 +44,7 @@ export default function FarmMapPage() {
     longitudeDelta: number;
   } | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
   const toggleLayer = (layerName: 'ndvi' | 'soil' | 'boundary' | 'hotspots') => {
     setVisibleLayers(prev => ({
@@ -60,6 +64,25 @@ export default function FarmMapPage() {
     }
   };
 
+  // Helper: Calculate area in acres from boundary (lat/lng array)
+  function calculatePolygonArea(coords: Array<{ latitude: number; longitude: number }>): number {
+    if (!coords || coords.length < 3) return 0;
+    // Use the Shoelace formula, convert degrees to radians and meters
+    const R = 6378137; // Earth radius in meters
+    let area = 0;
+    for (let i = 0; i < coords.length; i++) {
+      const { latitude: lat1, longitude: lon1 } = coords[i];
+      const { latitude: lat2, longitude: lon2 } = coords[(i + 1) % coords.length];
+      area += (deg2rad(lon2) - deg2rad(lon1)) * (2 + Math.sin(deg2rad(lat1)) + Math.sin(deg2rad(lat2)));
+    }
+    area = area * R * R / 2;
+    area = Math.abs(area); // in m^2
+    return area / 4046.86; // convert to acres
+  }
+  function deg2rad(deg: number) {
+    return deg * Math.PI / 180;
+  }
+
   useFocusEffect(
     React.useCallback(() => {
       if (userId) {
@@ -67,6 +90,10 @@ export default function FarmMapPage() {
         apiService.getMapDataForUser(userId).then((res) => {
           setBoundaries(res.boundary ? [res.boundary] : []);
           let farmLocation = { latitude: 10.8248, longitude: 78.7411 };
+          let area = 0;
+          if (res.boundary && res.boundary.length > 2) {
+            area = calculatePolygonArea(res.boundary);
+          }
           if (res.landDetails && res.landDetails.centroid) {
             const [latStr, lonStr] = res.landDetails.centroid.split(',');
             const lat = parseFloat(latStr);
@@ -100,7 +127,9 @@ export default function FarmMapPage() {
             district: res.landDetails?.district_name,
             boundary: res.boundary,
             location: farmLocation,
+            area: area,
           });
+          setLastUpdated(res.updatedAt ? new Date(res.updatedAt) : new Date());
           setIsLoading(false);
         });
       }
@@ -238,7 +267,11 @@ export default function FarmMapPage() {
           <Text style={styles.infoLabel}>
             {language === 'ta' ? 'பண்ணை பரப்பளவு:' : 'Farm Area:'}
           </Text>
-          <Text style={styles.infoValue}>2.3 acres</Text>
+          <Text style={styles.infoValue}>
+            {boundaries[0] && boundaries[0].length > 2
+              ? `${calculatePolygonArea(boundaries[0]).toFixed(2)} acres`
+              : language === 'ta' ? 'தகவல் இல்லை' : 'N/A'}
+          </Text>
         </View>
         <View style={styles.infoRow}>
           <Text style={styles.infoLabel}>
@@ -250,7 +283,9 @@ export default function FarmMapPage() {
           <Text style={styles.infoLabel}>
             {language === 'ta' ? 'கடைசி புதுப்பித்தல்:' : 'Last Updated:'}
           </Text>
-          <Text style={styles.infoValue}>2 hours ago</Text>
+          <Text style={styles.infoValue}>
+            {lastUpdated ? dayjs(lastUpdated).fromNow() : (language === 'ta' ? 'தகவல் இல்லை' : 'N/A')}
+          </Text>
         </View>
       </View>
 

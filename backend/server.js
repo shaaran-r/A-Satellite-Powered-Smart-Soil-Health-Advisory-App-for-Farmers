@@ -529,7 +529,7 @@ app.get('/api/mapData', async (req, res) => {
 // Signup endpoint
 app.post('/api/signup', async (req, res) => {
   try {
-    const { username, phone, password } = req.body;
+    const { username, phone, password, newUser } = req.body;
     if (!username || !phone || !password) {
       return res.status(400).json({ error: 'All fields are required' });
     }
@@ -539,28 +539,37 @@ app.post('/api/signup', async (req, res) => {
     const users = usersSnapshot.val();
 
     if (users) {
-      // User exists, return existing userId
+      // User exists, check if username and password match
       const existingUserId = Object.keys(users)[0];
-      return res.json({ success: true, userId: existingUserId, alreadyExists: true });
+      const existingUser = users[existingUserId];
+      if (existingUser.username === username && existingUser.password === password) {
+        // Credentials match, allow login
+        return res.json({ success: true, userId: existingUserId, alreadyExists: true });
+      } else {
+        // Credentials do not match
+        return res.json({ success: true, userId: existingUserId, alreadyExists: false });
+      }
     }
+    if(newUser){
+      // Generate a userId (token)
+      const userId = crypto.randomBytes(16).toString('hex');
 
-    // Generate a userId (token)
-    const userId = crypto.randomBytes(16).toString('hex');
+      // Hash the password (for demo, use plain text; for production, use bcrypt)
+      const hashedPassword = password; // Replace with hash in production
 
-    // Hash the password (for demo, use plain text; for production, use bcrypt)
-    const hashedPassword = password; // Replace with hash in production
+      // Store in Firebase
+      await db.ref(`users/${userId}`).set({
+        username,
+        phone,
+        password: hashedPassword,
+        createdAt: new Date().toISOString(),
+      });
 
-    // Store in Firebase
-    await db.ref(`users/${userId}`).set({
-      username,
-      phone,
-      password: hashedPassword,
-      createdAt: new Date().toISOString(),
-    });
-
-    res.json({ success: true, userId, alreadyExists: false });
+      return res.json({ success: true, userId, alreadyExists: false });
+    }
+    return res.json({ success: false, userId:'Not Found' , alreadyExists: false })
   } catch (error) {
-    res.status(500).json({ error: error.message });
+      res.status(500).json({ error: error.message });
   }
 });
 

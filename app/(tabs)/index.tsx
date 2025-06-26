@@ -20,15 +20,20 @@ export default function SignupPage() {
     try {
       const res = await apiService.signup(username, phone, password);
       if (res.success) {
-        await login(res.userId);
-        Alert.alert('Success', 'Account created!', [
-          { text: 'OK', onPress: () => router.replace('./home') }
-        ]);
+        if (res.alreadyExists) {
+          // If user exists, check if name and password match
+          await login(res.userId);
+          Alert.alert('Success', 'Logged IN!', [
+            { text: 'OK', onPress: () => router.push('./home') }
+          ]);
+        } else {
+          Alert.alert('Error', 'Invalid details. Please check your username and password.');
+        }
       } else {
-        Alert.alert('Error', res.error || 'Signup failed');
+        Alert.alert('Error', res.error || 'SignIn failed');
       }
     } catch (e: any) {
-      Alert.alert('Error', e.message || 'Signup failed');
+      Alert.alert('Error', e.message || 'SignIn failed');
     } finally {
       setLoading(false);
     }
@@ -36,7 +41,7 @@ export default function SignupPage() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Sign Up</Text>
+      <Text style={styles.title}>Sign In</Text>
       <TextInput
         style={styles.input}
         placeholder="Username"
@@ -59,7 +64,10 @@ export default function SignupPage() {
         secureTextEntry
       />
       <TouchableOpacity style={styles.button} onPress={handleSignup} disabled={loading}>
-        <Text style={styles.buttonText}>{loading ? 'Signing Up...' : 'Sign Up'}</Text>
+        <Text style={styles.buttonText}>{loading ? 'Signing In...' : 'Sign In'}</Text>
+      </TouchableOpacity>
+      <TouchableOpacity style={[styles.button, { backgroundColor: '#3b82f6', marginTop: 12 }]} onPress={() => router.push('/Register')}>
+        <Text style={styles.buttonText}>Register</Text>
       </TouchableOpacity>
     </View>
   );

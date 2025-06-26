@@ -134,7 +134,7 @@ export default function LocationInputPage() {
           [
             {
               text: language === 'ta' ? 'சரி' : 'OK',
-              onPress: () => router.push('./(tabs)/index')
+              onPress: () => router.push('/(tabs)/farm-map')
             }
           ]
         );
@@ -145,7 +145,7 @@ export default function LocationInputPage() {
           [
             {
               text: language === 'ta' ? 'சரி' : 'OK',
-              onPress: () => router.push('/(tabs)/index')
+              onPress: () => router.push('/(tabs)/farm-map')
             }
           ]
         );
@@ -157,7 +157,7 @@ export default function LocationInputPage() {
         [
           {
             text: language === 'ta' ? 'சரி' : 'OK',
-            onPress: () => router.push('/(tabs)/index')
+            onPress: () => router.push('/(tabs)/farm-map')
           }
         ]
       );

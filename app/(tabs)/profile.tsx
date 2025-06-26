@@ -41,7 +41,7 @@ export default function ProfilePage() {
     {
       id: 1,
       name: language === 'ta' ? 'முதல் பண்ணை' : 'Farm 1',
-      size: '1.5 acres',
+      size: `${user?.area} acres`,
       crop: 'Rice',
       ndvi: 0.45,
       location: 'North Field',
@@ -117,7 +117,7 @@ export default function ProfilePage() {
             {isEditing ? (
               <TextInput
                 style={styles.textInput}
-                value={profileData.name}
+                value={user?.name}
                 onChangeText={(text) => setProfileData({...profileData, name: text})}
               />
             ) : (
@@ -181,7 +181,7 @@ export default function ProfilePage() {
                 {language === 'ta' ? 'மொத்த பரப்பளவு' : 'Total Farm Size'}
               </Text>
             </View>
-            <Text style={styles.infoValue}>{profileData.farmSize} acres</Text>
+            <Text style={styles.infoValue}>{user?.area} acres</Text>
           </View>
 
           <View style={styles.infoRow}>

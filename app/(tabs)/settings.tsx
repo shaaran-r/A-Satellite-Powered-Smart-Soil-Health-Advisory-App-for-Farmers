@@ -35,7 +35,12 @@ export default function SettingsPage() {
         {
           text: language === 'ta' ? 'வெளியேறு' : 'Logout',
           style: 'destructive',
-          onPress: logout,
+          onPress: () => {
+            logout();
+            setTimeout(() => {
+              router.replace('/');
+            }, 100);
+          },
         },
       ]
     );
