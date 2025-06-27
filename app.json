@@ -31,7 +31,13 @@
       }
     },
     "android": {
+      "config": {
+        "googleMaps": {
+          "apiKey": "AIzaSyBeUq4pLJT0iukNnHsqRAUwWoSXAcods7g"
+        }
+      },
       "package": "com.ram_yarsh.boltexponativewind"
+      
     }
   }
 }
