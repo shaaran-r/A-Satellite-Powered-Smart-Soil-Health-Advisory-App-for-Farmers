@@ -63,6 +63,20 @@ export function AuthProvider({ children }: AuthProviderProps) {
     try {
       // Replace with your actual API call to fetch user by userId
       const userData = await apiService.getUser(uid);
+      // Find latest NDVI result if available
+      let ndvi, ndwi, bsi;
+      if (userData?.ndviResults) {
+        // Get all entries as [id, data] pairs, sort by createdAt descending
+        const resultsArr = Object.values(userData.ndviResults)
+          .filter((r: any) => r && r.result && r.createdAt)
+          .sort((a: any, b: any) => new Date((b as any).createdAt).getTime() - new Date((a as any).createdAt).getTime());
+        if (resultsArr.length > 0) {
+          const latestResult = resultsArr[0] as any;
+          ndvi = latestResult.result?.ndvi;
+          ndwi = latestResult.result?.ndwi;
+          bsi = latestResult.result?.bsi;
+        }
+      }
       // Always use fallback for missing fields
       setUser({
         id: uid,
@@ -74,6 +88,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
         taluk_tamil_name: userData?.taluk_tamil_name || DUMMY_USER.taluk_tamil_name,
         boundary: userData?.boundary || DUMMY_USER.boundary,
         location: userData?.location || DUMMY_USER.location,
+        area: userData?.area || DUMMY_USER.area,
+        ndvi,
+        ndwi,
+        bsi,
       });
       setUserId(uid);
     } catch (error) {

@@ -113,14 +113,14 @@ export default function HomePage() {
         <View style={styles.statusGrid}>
           <View style={styles.statusCard}>
             <View style={styles.statusHeader}>
-              <TrendingUp size={16} color={getHealthColor(cropData.ndvi)} />
+              <TrendingUp size={16} color={getHealthColor(user?.ndvi ?? cropData.ndvi)} />
               <Text style={styles.statusLabel}>NDVI</Text>
             </View>
-            <Text style={[styles.statusValue, { color: getHealthColor(cropData.ndvi) }]}>
-              {cropData.ndvi}
+            <Text style={[styles.statusValue, { color: getHealthColor(user?.ndvi ?? cropData.ndvi) }]}>
+              {user?.ndvi?.toFixed(2)}
             </Text>
             <Text style={styles.statusSubtext}>
-              {getHealthStatus(cropData.ndvi)}
+              {getHealthStatus(user?.ndvi || cropData.ndvi)}
             </Text>
           </View>
 

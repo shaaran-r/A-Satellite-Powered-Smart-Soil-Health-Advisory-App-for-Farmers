@@ -580,6 +580,7 @@ app.get('/api/users/:userId', async (req, res) => {
     const { userId } = req.params;
     const snapshot = await db.ref(`users/${userId}`).once('value');
     const user = snapshot.val();
+    //console.log(userId, user);
     if (!user) return res.status(404).json({ error: 'User not found' });
     res.json(user);
   } catch (error) {
