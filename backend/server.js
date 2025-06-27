@@ -6,6 +6,7 @@ const axios = require('axios');
 const admin = require('firebase-admin');
 const path = require('path');
 const crypto = require('crypto');
+const subprocess = require('child_process');
 
 // Initialize Firebase Admin
 const serviceAccount = require('./firebase.json');
@@ -600,14 +601,30 @@ app.post('/api/users/:userId/location', async (req, res) => {
 });
 
 app.post('/api/ndvi', async (req, res)=>{
-  const boundary = req.body.boundary;
-  subprocess.exec(`python3 ./ndvi.py '${JSON.stringify(boundary)}'`, (error, stdout, stderr) => {
+  const { userId, boundary } = req.body;
+  // Convert boundary array to GeoJSON Polygon
+  let geojsonPolygon = {
+    type: "Polygon",
+    coordinates: [[
+      ...boundary.map(pt => [pt.longitude, pt.latitude])
+    ]]
+  };
+  subprocess.exec(`python3 ./gee-service.py '${JSON.stringify(geojsonPolygon)}'`, async (error, stdout, stderr) => {
     if (error) {
       console.error(`exec error: ${error}`);
       return res.status(500).json({ error: 'Failed to calculate NDVI' });
     }
     try {
       const result = JSON.parse(stdout);
+      if (userId) {
+        // Store result in users database under ndviResults
+        await db.ref(`users/${userId}/ndviResults`).push({
+          result,
+          boundary,
+          createdAt: new Date().toISOString()
+        });
+      }
+      console.log(result);
       res.json(result);
     } catch (parseError) {
       console.error(`JSON parse error: ${parseError}`);

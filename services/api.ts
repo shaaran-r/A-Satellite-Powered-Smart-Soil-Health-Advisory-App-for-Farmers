@@ -109,10 +109,10 @@ class ApiService {
     return this.makeRequest(`/mapData?userId=${userId}`);
   }
 
-  async getNdvi(boundary: Array<{ latitude: number; longitude: number }>) {
+  async getNdvi(userId: string, boundary: Array<{ latitude: number; longitude: number }>) {
     return this.makeRequest('/ndvi', {
       method: 'POST',
-      body: JSON.stringify({ boundary }),
+      body: JSON.stringify({ userId, boundary }),
     });
   }
 }

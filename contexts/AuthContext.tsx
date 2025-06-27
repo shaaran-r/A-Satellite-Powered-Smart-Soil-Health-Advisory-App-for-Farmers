@@ -15,6 +15,9 @@ interface User {
     longitude: number;
   };
   area?: number;
+  ndvi?: number;
+  ndwi?: number;
+  bsi?: number;
 }
 
 interface AuthContextType {
@@ -23,7 +26,7 @@ interface AuthContextType {
   login: (userId: string) => Promise<void>;
   logout: () => void;
   isAuthenticated: boolean;
-  updateLocation: (location: Partial<Pick<User, 'taluk_name' | 'taluk_tamil_name' | 'district' | 'boundary' | 'location' | 'area'>>) => void;
+  updateLocation: (location: Partial<Pick<User, 'taluk_name' | 'taluk_tamil_name' | 'district' | 'boundary' | 'location' | 'area' | 'ndvi' | 'ndwi' | 'bsi'>>) => void;
 }
 
 const DUMMY_USER: User = {
@@ -40,6 +43,9 @@ const DUMMY_USER: User = {
     longitude: 78.7411,
   },
   area: 0,
+  ndvi: undefined,
+  ndwi: undefined,
+  bsi: undefined,
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -84,8 +90,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const isAuthenticated = user !== null;
 
-  // Update user's location fields, boundary, centroid, and area
-  const updateLocation = (location: Partial<Pick<User, 'taluk_name' | 'taluk_tamil_name' | 'district' | 'boundary' | 'location' | 'area'>>) => {
+  // Update user's location fields, boundary, centroid, area, and indices
+  const updateLocation = (location: Partial<Pick<User, 'taluk_name' | 'taluk_tamil_name' | 'district' | 'boundary' | 'location' | 'area' | 'ndvi' | 'ndwi' | 'bsi'>>) => {
     setUser(prev => prev ? {
       ...prev,
       ...location,

@@ -45,6 +45,7 @@ export default function FarmMapPage() {
   } | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const [indices, setIndices] = useState<{ ndvi?: number; ndwi?: number; bsi?: number; summary?: any; recommendations?: string[] } | null>(null);
 
   const toggleLayer = (layerName: 'ndvi' | 'soil' | 'boundary' | 'hotspots') => {
     setVisibleLayers(prev => ({
@@ -87,7 +88,7 @@ export default function FarmMapPage() {
     React.useCallback(() => {
       if (userId) {
         setIsLoading(true);
-        apiService.getMapDataForUser(userId).then((res) => {
+        apiService.getMapDataForUser(userId).then(async (res) => {
           setBoundaries(res.boundary ? [res.boundary] : []);
           let farmLocation = { latitude: 10.8248, longitude: 78.7411 };
           let area = 0;
@@ -121,14 +122,28 @@ export default function FarmMapPage() {
               longitudeDelta: 0.001,
             });
           }
-          updateLocation({
-            taluk_name: res.landDetails?.taluk_name,
-            taluk_tamil_name: res.landDetails?.taluk_tamil_name,
-            district: res.landDetails?.district_name,
-            boundary: res.boundary,
-            location: farmLocation,
-            area: area,
-          });
+          // Fetch indices from backend
+          if (res.boundary && res.boundary.length > 2) {
+            try {
+              const ndviRes = await apiService.getNdvi(userId, res.boundary);
+              setIndices(ndviRes);
+              updateLocation({
+                taluk_name: res.landDetails?.taluk_name,
+                taluk_tamil_name: res.landDetails?.taluk_tamil_name,
+                district: res.landDetails?.district_name,
+                boundary: res.boundary,
+                location: farmLocation,
+                area: area,
+                ndvi: ndviRes?.ndvi,
+                ndwi: ndviRes?.ndwi,
+                bsi: ndviRes?.bsi,
+              });
+            } catch (e) {
+              setIndices(null);
+            }
+          } else {
+            setIndices(null);
+          }
           setLastUpdated(res.updatedAt ? new Date(res.updatedAt) : new Date());
           setIsLoading(false);
         });
@@ -277,7 +292,25 @@ export default function FarmMapPage() {
           <Text style={styles.infoLabel}>
             {language === 'ta' ? 'சராசரி NDVI:' : 'Average NDVI:'}
           </Text>
-          <Text style={[styles.infoValue, { color: '#22c55e' }]}>0.42</Text>
+          <Text style={[styles.infoValue, { color: '#22c55e' }]}>
+            {indices && typeof indices.ndvi === 'number' ? indices.ndvi.toFixed(3) : (language === 'ta' ? 'தகவல் இல்லை' : 'N/A')}
+          </Text>
+        </View>
+        <View style={styles.infoRow}>
+          <Text style={styles.infoLabel}>
+            {language === 'ta' ? 'NDWI (நீர்த்தன்மை):' : 'NDWI (Moisture):'}
+          </Text>
+          <Text style={[styles.infoValue, { color: '#0ea5e9' }]}>
+            {indices && typeof indices.ndwi === 'number' ? indices.ndwi.toFixed(3) : (language === 'ta' ? 'தகவல் இல்லை' : 'N/A')}
+          </Text>
+        </View>
+        <View style={styles.infoRow}>
+          <Text style={styles.infoLabel}>
+            {language === 'ta' ? 'BSI (மண் வெளிப்பாடு):' : 'BSI (Bare Soil):'}
+          </Text>
+          <Text style={[styles.infoValue, { color: '#f59e42' }]}>
+            {indices && typeof indices.bsi === 'number' ? indices.bsi.toFixed(3) : (language === 'ta' ? 'தகவல் இல்லை' : 'N/A')}
+          </Text>
         </View>
         <View style={styles.infoRow}>
           <Text style={styles.infoLabel}>
