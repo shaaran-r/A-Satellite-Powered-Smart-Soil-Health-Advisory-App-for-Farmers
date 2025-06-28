@@ -21,20 +21,41 @@ export const WeatherProvider = ({ children }: { children: ReactNode }) => {
   const [insight, setInsight] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | undefined>(undefined);
+  const [lastFetched, setLastFetched] = useState<number | null>(null);
 
-  const fetchWeather = async () => {
+  const fetchWeather = async (force = false) => {
     if (!user?.location?.latitude || !user?.location?.longitude) {
       setError('No location available');
       setDetailedForecast('');
       setInsight('');
       return;
     }
+    // Only fetch if never fetched, or if forced, or if last fetch was > 2 hours ago
+    const now = Date.now();
+    if (!force && lastFetched && (now - lastFetched < 2 * 60 * 60 * 1000)) {
+      return; // Use cached data
+    }
     setLoading(true);
     setError(undefined);
     try {
       const res = await apiService.getWeatherData(user.location.latitude, user.location.longitude);
-      setDetailedForecast(res.detailedForecast || '');
-      setInsight(res.insight || '');
+      // Handle case where backend returns a JSON string block (e.g. starts with '```json')
+      let forecast = res.detailedForecast;
+      let insightText = res.insight;
+      // If forecast is a code block, extract the JSON
+      if (typeof forecast === 'string' && forecast.trim().startsWith('```json')) {
+        const match = forecast.match(/```json\s*([\s\S]*?)```/);
+        if (match && match[1]) {
+          try {
+            const parsed = JSON.parse(match[1]);
+            forecast = parsed.detailedForecast || '';
+            insightText = parsed.insight || insightText;
+          } catch {}
+        }
+      }
+      setDetailedForecast(typeof forecast === 'string' ? forecast : JSON.stringify(forecast));
+      setInsight(typeof insightText === 'string' ? insightText : JSON.stringify(insightText));
+      setLastFetched(now);
     } catch (e: any) {
       setError(e.message || 'Failed to fetch weather');
       setDetailedForecast('');
@@ -51,7 +72,7 @@ export const WeatherProvider = ({ children }: { children: ReactNode }) => {
   }, [user?.location?.latitude, user?.location?.longitude]);
 
   return (
-    <WeatherContext.Provider value={{ detailedForecast, insight, loading, error, refreshWeather: fetchWeather }}>
+    <WeatherContext.Provider value={{ detailedForecast, insight, loading, error, refreshWeather: () => fetchWeather(true) }}>
       {children}
     </WeatherContext.Provider>
   );
