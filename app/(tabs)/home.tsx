@@ -21,10 +21,12 @@ import {
 import { router } from 'expo-router';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { useWeather } from '@/contexts/weatherContext';
 
 export default function HomePage() {
   const { language, toggleLanguage, t } = useLanguage();
   const { user } = useAuth();
+  const { detailedForecast, insight, loading, error } = useWeather();
   const [cropData, setCropData] = useState({
     ndvi: 0.42,
     soilType: 'Red Loamy',
@@ -98,10 +100,7 @@ export default function HomePage() {
       <View style={styles.advisoryBanner}>
         <CloudRain size={20} color="#3b82f6" />
         <Text style={styles.advisoryText}>
-          {language === 'ta' 
-            ? '3 நாட்களில் மழை - நீர்ப்பாசனம் தாமதப்படுத்துங்கள்'
-            : 'Rain in 3 days - Delay irrigation'
-          }
+          {insight}
         </Text>
       </View>
 
@@ -208,7 +207,7 @@ export default function HomePage() {
         </Text>
         <View style={styles.weatherInfo}>
           <CloudRain size={20} color="#3b82f6" />
-          <Text style={styles.weatherText}>{cropData.rainfall}</Text>
+          <Text style={styles.weatherText}>{detailedForecast}</Text>
         </View>
         <Text style={styles.weatherAdvice}>
           {language === 'ta' 

@@ -1,15 +1,24 @@
-const express = require('express');
-const cors = require('cors');
-const bodyParser = require('body-parser');
-const qs = require('querystring');
-const axios = require('axios');
-const admin = require('firebase-admin');
-const path = require('path');
-const crypto = require('crypto');
-const subprocess = require('child_process');
+// ES module imports
+import express from 'express';
+import cors from 'cors';
+import bodyParser from 'body-parser';
+import qs from 'querystring';
+import axios from 'axios';
+import admin from 'firebase-admin';
+import path from 'path';
+import crypto from 'crypto';
+import subprocess from 'child_process';
+import weatherHandler from './weather.js';
+import fs from 'fs';
+import { fileURLToPath } from 'url';
+
+// Get __dirname in ES module
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 // Initialize Firebase Admin
-const serviceAccount = require('./firebase.json');
+const serviceAccount = JSON.parse(fs.readFileSync(path.join(__dirname, 'firebase.json'), 'utf8'));
+
 admin.initializeApp({
   credential: admin.credential.cert(serviceAccount),
   databaseURL: 'https://annam-4e4d3-default-rtdb.asia-southeast1.firebasedatabase.app/'
@@ -303,59 +312,7 @@ app.get('/api/users/:userId/credit-score', async (req, res) => {
 });
 
 // Get weather data
-app.get('/api/weather', async (req, res) => {
-  try {
-    const { lat, lon } = req.query;
-    
-    // Mock weather data - replace with actual weather API
-    const mockWeatherData = {
-      current: {
-        temperature: 32,
-        humidity: 65,
-        windSpeed: 12,
-        condition: 'Partly Cloudy',
-        rainfall: 0
-      },
-      forecast: [
-        {
-          date: '2024-06-16',
-          maxTemp: 34,
-          minTemp: 26,
-          humidity: 70,
-          rainfall: 5,
-          condition: 'Light Rain'
-        },
-        {
-          date: '2024-06-17',
-          maxTemp: 31,
-          minTemp: 24,
-          humidity: 80,
-          rainfall: 15,
-          condition: 'Heavy Rain'
-        },
-        {
-          date: '2024-06-18',
-          maxTemp: 33,
-          minTemp: 25,
-          humidity: 60,
-          rainfall: 0,
-          condition: 'Sunny'
-        }
-      ],
-      alerts: [
-        {
-          type: 'rainfall',
-          message: 'Heavy rain expected tomorrow',
-          severity: 'medium'
-        }
-      ]
-    };
-    
-    res.json(mockWeatherData);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
+app.get('/api/weather', weatherHandler);
 
 // Disease analysis from uploaded image
 app.post('/api/disease-analysis', async (req, res) => {
@@ -421,65 +378,6 @@ app.post('/api/tngis/land-details', async (req, res) => {
 });
 
 // Google Earth Engine integration endpoint
-app.post('/api/gee/calculate-indices', async (req, res) => {
-  try {
-    const { boundary, startDate, endDate } = req.body;
-    
-    // This would integrate with Google Earth Engine Python API
-    // For now, returning mock data
-    const mockGEEData = {
-      ndvi: {
-        mean: 0.42,
-        min: 0.25,
-        max: 0.65,
-        std: 0.12
-      },
-      ndwi: {
-        mean: 0.15,
-        min: -0.1,
-        max: 0.4,
-        std: 0.08
-      },
-      evi: {
-        mean: 0.38,
-        min: 0.20,
-        max: 0.58,
-        std: 0.10
-      },
-      savi: {
-        mean: 0.35,
-        min: 0.18,
-        max: 0.55,
-        std: 0.09
-      },
-      gci: {
-        mean: 1.8,
-        min: 1.2,
-        max: 2.5,
-        std: 0.3
-      },
-      hotspots: [
-        {
-          lat: 10.8249,
-          lon: 78.7410,
-          type: 'high_ndvi',
-          value: 0.65
-        },
-        {
-          lat: 10.8247,
-          lon: 78.7412,
-          type: 'low_ndvi',
-          value: 0.25
-        }
-      ],
-      lastUpdated: new Date().toISOString()
-    };
-    
-    res.json(mockGEEData);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
 
 // Health check endpoint
 app.get('/health', (req, res) => {
@@ -517,10 +415,15 @@ app.get('/api/mapData', async (req, res) => {
             latitude: lat,
             longitude: lon,
           }));
+        } else if (geo.type === 'Polygon') {
+          boundary = geo.coordinates[0].map(([lon, lat]) => ({
+            latitude: lat,
+            longitude: lon,
+          }));
         }
       } catch (e) {}
     }
-    console.log(land.data,userId);
+    //console.log(land.data,userId);
     res.json({ boundary, landDetails: land.data });
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -625,7 +528,7 @@ app.post('/api/ndvi', async (req, res)=>{
           createdAt: new Date().toISOString()
         });
       }
-      console.log(result);
+      //console.log(result);
       res.json(result);
     } catch (parseError) {
       console.error(`JSON parse error: ${parseError}`);
@@ -639,5 +542,3 @@ app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
   console.log(`Health check: http://localhost:${PORT}/health`);
 });
-
-module.exports = app;

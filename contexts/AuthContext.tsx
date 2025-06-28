@@ -65,6 +65,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       const userData = await apiService.getUser(uid);
       // Find latest NDVI result if available
       let ndvi, ndwi, bsi;
+      let location: User['location'] = undefined;
       if (userData?.ndviResults) {
         // Get all entries as [id, data] pairs, sort by createdAt descending
         const resultsArr = Object.values(userData.ndviResults)
@@ -75,6 +76,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
           ndvi = latestResult.result?.ndvi;
           ndwi = latestResult.result?.ndwi;
           bsi = latestResult.result?.bsi;
+          // Set location from first boundary point if available
+          if (Array.isArray(latestResult.boundary) && latestResult.boundary.length > 0) {
+            location = {
+              latitude: latestResult.boundary[0].latitude,
+              longitude: latestResult.boundary[0].longitude,
+            };
+          }
         }
       }
       // Always use fallback for missing fields
@@ -87,7 +95,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         taluk_name: userData?.taluk_name || DUMMY_USER.taluk_name,
         taluk_tamil_name: userData?.taluk_tamil_name || DUMMY_USER.taluk_tamil_name,
         boundary: userData?.boundary || DUMMY_USER.boundary,
-        location: userData?.location || DUMMY_USER.location,
+        location: location || userData?.location || DUMMY_USER.location,
         area: userData?.area || DUMMY_USER.area,
         ndvi,
         ndwi,
