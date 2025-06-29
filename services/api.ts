@@ -61,8 +61,11 @@ class ApiService {
   }
 
   // Weather Data
-  async getWeatherData(latitude: number, longitude: number) {
-    return this.makeRequest(`/weather?lat=${latitude}&lon=${longitude}`);
+  async getWeatherData(latitude: number, longitude: number,NDVI: number,NDWI: number,BSI: number) {
+    return this.makeRequest(`/weather`, {
+      method: 'POST',
+      body: JSON.stringify({ lat:latitude, lon:longitude, ndvi: NDVI, ndwi: NDWI, bsi: BSI }),
+    });
   }
 
   // Disease Detection

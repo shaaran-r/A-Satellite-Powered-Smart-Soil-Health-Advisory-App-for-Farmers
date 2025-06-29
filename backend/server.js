@@ -312,7 +312,7 @@ app.get('/api/users/:userId/credit-score', async (req, res) => {
 });
 
 // Get weather data
-app.get('/api/weather', weatherHandler);
+app.post('/api/weather', weatherHandler);
 
 // Disease analysis from uploaded image
 app.post('/api/disease-analysis', async (req, res) => {

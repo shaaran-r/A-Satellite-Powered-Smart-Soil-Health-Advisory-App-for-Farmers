@@ -206,8 +206,12 @@ export default function HomePage() {
           {language === 'ta' ? 'வானிலை முன்னறிவிப்பு' : 'Weather Forecast'}
         </Text>
         <View style={styles.weatherInfo}>
-          <CloudRain size={20} color="#3b82f6" />
-          <Text style={styles.weatherText}>{detailedForecast}</Text>
+          <CloudRain size={20} color="#3b82f6" style={{ marginRight: 8 }} />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.weatherText}>
+              {detailedForecast}
+            </Text>
+          </View>
         </View>
         <Text style={styles.weatherAdvice}>
           {language === 'ta' 
@@ -373,8 +377,8 @@ const styles = StyleSheet.create({
   weatherCard: {
     backgroundColor: '#ffffff',
     margin: 16,
-    padding: 16,
-    borderRadius: 12,
+    padding: 20,
+    borderRadius: 16,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -382,25 +386,30 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   weatherTitle: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: 'bold',
     color: '#1f2937',
     marginBottom: 12,
+    textAlign: 'left',
   },
   weatherInfo: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: 8,
     marginBottom: 8,
   },
   weatherText: {
-    fontSize: 14,
+    fontSize: 15,
     color: '#374151',
     fontWeight: '500',
+    textAlign: 'left',
+    lineHeight: 22,
   },
   weatherAdvice: {
-    fontSize: 12,
+    fontSize: 13,
     color: '#64748b',
     fontStyle: 'italic',
+    marginTop: 8,
+    textAlign: 'left',
   },
 });

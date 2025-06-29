@@ -8,7 +8,7 @@ const genAI = new GoogleGenerativeAI(gemini_apikey);
 import prompt from './prompt.js';
 
 export default async function weatherhandler(req, res) {
-  const { lat, lon } = req.query;
+  const { lat, lon, ndvi, ndwi, bsi } = req.body;
   console.log('Received coordinates:', { lat, lon });
   if (!lat || !lon) {
     return res.status(400).json({ error: 'Latitude and longitude are required' });
@@ -29,6 +29,7 @@ export default async function weatherhandler(req, res) {
     };
 
     const systemPrompt = prompt;
+    const scores= `Use this scores to give contextual answer NDVI: ${ndvi}, NDWI: ${ndwi}, BSI: ${bsi}`;
     const userMessage = `5-day weather forecast data: ${JSON.stringify(aiInput)}`;
 
     const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
@@ -36,7 +37,7 @@ export default async function weatherhandler(req, res) {
     contents: [
         {
         role: "user",
-        parts: [{ text: `${systemPrompt}\n\n${userMessage}` }]
+        parts: [{ text: `${systemPrompt}\n\n${scores}\n\n${userMessage}` }]
         }
     ]
 });

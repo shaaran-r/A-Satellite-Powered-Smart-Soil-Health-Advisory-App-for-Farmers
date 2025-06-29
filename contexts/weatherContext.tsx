@@ -38,7 +38,7 @@ export const WeatherProvider = ({ children }: { children: ReactNode }) => {
     setLoading(true);
     setError(undefined);
     try {
-      const res = await apiService.getWeatherData(user.location.latitude, user.location.longitude);
+      const res = await apiService.getWeatherData(user.location.latitude, user.location.longitude, user.ndvi || 0, user.ndwi || 0, user.bsi || 0);
       // Handle case where backend returns a JSON string block (e.g. starts with '```json')
       let forecast = res.detailedForecast;
       let insightText = res.insight;
