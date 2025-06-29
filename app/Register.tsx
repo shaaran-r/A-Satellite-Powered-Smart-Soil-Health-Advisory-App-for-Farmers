@@ -52,6 +52,7 @@ export default function Register() {
       <TextInput
         style={styles.input}
         placeholder="Username"
+        placeholderTextColor="#9ca3af"
         value={username}
         onChangeText={setUsername}
         autoCapitalize="none"
@@ -59,6 +60,7 @@ export default function Register() {
       <TextInput
         style={styles.input}
         placeholder="Phone Number"
+        placeholderTextColor="#9ca3af"
         value={phone}
         onChangeText={setPhone}
         keyboardType="phone-pad"
@@ -66,6 +68,7 @@ export default function Register() {
       <TextInput
         style={styles.input}
         placeholder="Password"
+        placeholderTextColor="#9ca3af"
         value={password}
         onChangeText={setPassword}
         secureTextEntry
@@ -73,6 +76,7 @@ export default function Register() {
       <TextInput
         style={styles.input}
         placeholder="Confirm Password"
+        placeholderTextColor="#9ca3af"
         value={confirmPassword}
         onChangeText={setConfirmPassword}
         secureTextEntry
