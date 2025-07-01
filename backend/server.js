@@ -513,7 +513,7 @@ app.post('/api/ndvi', async (req, res)=>{
       ...boundary.map(pt => [pt.longitude, pt.latitude])
     ]]
   };
-  subprocess.exec(`python3 ./gee-service.py '${JSON.stringify(geojsonPolygon)}'`, async (error, stdout, stderr) => {
+  subprocess.exec(`python3 ./gee.py '${JSON.stringify(geojsonPolygon)}'`, async (error, stdout, stderr) => {
     if (error) {
       console.error(`exec error: ${error}`);
       return res.status(500).json({ error: 'Failed to calculate NDVI' });

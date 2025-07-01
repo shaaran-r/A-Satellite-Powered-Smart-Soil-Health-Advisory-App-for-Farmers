@@ -45,7 +45,19 @@ export default function FarmMapPage() {
   } | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
-  const [indices, setIndices] = useState<{ ndvi?: number; ndwi?: number; bsi?: number; summary?: any; recommendations?: string[] } | null>(null);
+  // Update indices type to include all possible backend fields
+  const [indices, setIndices] = useState<{
+    ndvi?: number;
+    ndwi?: number;
+    bsi?: number;
+    nmdi?: number;
+    erosion_risk_index?: number;
+    salinity_index_si1?: number;
+    slope?: number;
+    summary?: any;
+    recommendations?: string[];
+    [key: string]: any;
+  } | null>(null);
 
   const toggleLayer = (layerName: 'ndvi' | 'soil' | 'boundary' | 'hotspots') => {
     setVisibleLayers(prev => ({
@@ -127,6 +139,7 @@ export default function FarmMapPage() {
             try {
               const ndviRes = await apiService.getNdvi(userId, res.boundary);
               setIndices(ndviRes);
+              // Store all indices in AuthContext
               updateLocation({
                 taluk_name: res.landDetails?.taluk_name,
                 taluk_tamil_name: res.landDetails?.taluk_tamil_name,
@@ -137,6 +150,8 @@ export default function FarmMapPage() {
                 ndvi: ndviRes?.ndvi,
                 ndwi: ndviRes?.ndwi,
                 bsi: ndviRes?.bsi,
+                // Store all additional indices from result
+                ...ndviRes
               });
             } catch (e) {
               setIndices(null);
@@ -310,6 +325,30 @@ export default function FarmMapPage() {
           </Text>
           <Text style={[styles.infoValue, { color: '#f59e42' }]}>
             {indices && typeof indices.bsi === 'number' ? indices.bsi.toFixed(3) : (language === 'ta' ? 'தகவல் இல்லை' : 'N/A')}
+          </Text>
+        </View>
+        <View style={styles.infoRow}>
+          <Text style={styles.infoLabel}>NMDI:</Text>
+          <Text style={[styles.infoValue, { color: '#0ea5e9' }]}>
+            {indices && typeof indices.nmdi === 'number' ? indices.nmdi.toFixed(3) : (language === 'ta' ? 'தகவல் இல்லை' : 'N/A')}
+          </Text>
+        </View>
+        <View style={styles.infoRow}>
+          <Text style={styles.infoLabel}>Erosion Risk Index:</Text>
+          <Text style={[styles.infoValue, { color: '#f59e42' }]}>
+            {indices && typeof indices.erosion_risk_index === 'number' ? indices.erosion_risk_index.toFixed(3) : (language === 'ta' ? 'தகவல் இல்லை' : 'N/A')}
+          </Text>
+        </View>
+        <View style={styles.infoRow}>
+          <Text style={styles.infoLabel}>Salinity Index (SI1):</Text>
+          <Text style={[styles.infoValue, { color: '#f59e42' }]}>
+            {indices && typeof indices.salinity_index_si1 === 'number' ? indices.salinity_index_si1.toFixed(3) : (language === 'ta' ? 'தகவல் இல்லை' : 'N/A')}
+          </Text>
+        </View>
+        <View style={styles.infoRow}>
+          <Text style={styles.infoLabel}>Slope:</Text>
+          <Text style={[styles.infoValue, { color: '#f59e42' }]}>
+            {indices && typeof indices.slope === 'number' ? indices.slope.toFixed(3) : (language === 'ta' ? 'தகவல் இல்லை' : 'N/A')}
           </Text>
         </View>
         <View style={styles.infoRow}>
