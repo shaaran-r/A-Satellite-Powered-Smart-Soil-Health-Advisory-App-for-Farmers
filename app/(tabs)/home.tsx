@@ -36,7 +36,7 @@ export default function HomePage() {
   });
 
   const handleGetAdvisory = () => {
-    router.push('./recommendations');
+    router.push('/recommendations'); // Updated to route to /recommendations.tsx
   };
 
   const handleCheckCreditScore = () => {
