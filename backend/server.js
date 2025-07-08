@@ -441,6 +441,7 @@ app.post('/api/signup', async (req, res) => {
     // Check if user with this phone already exists
     const usersSnapshot = await db.ref('users').orderByChild('phone').equalTo(phone).once('value');
     const users = usersSnapshot.val();
+    //console.log(users);
 
     if (users) {
       // User exists, check if username and password match

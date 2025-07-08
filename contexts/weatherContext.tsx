@@ -66,10 +66,16 @@ export const WeatherProvider = ({ children }: { children: ReactNode }) => {
   };
 
   useEffect(() => {
-    fetchWeather();
-    // Only re-fetch if location changes
+    if (
+      user &&
+      user.location &&
+      user.location.latitude !== 0 &&
+      user.location.longitude !== 0
+    ) {
+      fetchWeather();
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.location?.latitude, user?.location?.longitude]);
+  }, [user?.location?.latitude, user?.location?.longitude, user]);
 
   return (
     <WeatherContext.Provider value={{ detailedForecast, insight, loading, error, refreshWeather: () => fetchWeather(true) }}>

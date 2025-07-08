@@ -39,8 +39,8 @@ const DUMMY_USER: User = {
   taluk_tamil_name: 'சோழிங்கநல்லூர்',
   boundary: [],
   location: {
-    latitude: 10.8248,
-    longitude: 78.7411,
+    latitude: 0,
+    longitude: 0,
   },
   area: 0,
   ndvi: undefined,

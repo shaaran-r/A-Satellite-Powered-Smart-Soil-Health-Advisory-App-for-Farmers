@@ -7,7 +7,7 @@
     "icon": "./assets/images/logo.png",
     "scheme": "myapp",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
+    "newArchEnabled": true, 
     "ios": {
       "supportsTablet": true
     },
@@ -37,9 +37,6 @@
         }
       },
       "package": "com.ram_yarsh.boltexponativewind"
-    },
-    "runtimeVersion": {
-      "policy": "appVersion"
     },
     "updates": {
       "url": "https://u.expo.dev/7021539e-a5a3-4f5a-a45d-0a7f061b3c8f"
