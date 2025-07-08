@@ -13,6 +13,9 @@ import {
 } from 'react-native';
 import { Globe, Bot } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useAuth } from '@/contexts/AuthContext';
+import { useWeather } from '@/contexts/weatherContext';
+import { apiService } from '@/services/api';
 
 // Message type for chat
 interface Message {
@@ -50,26 +53,10 @@ export default function AgriAssistantPage() {
     scrollToBottom();
   }, [messages]);
 
-  const generateBotResponse = (userMessage: string): string => {
-    const lowerMessage = userMessage.toLowerCase();
-    if (lowerMessage.includes('corn') || lowerMessage.includes('plant')) {
-      return 'The best time to plant corn is typically in late spring when soil temperature reaches 50-55°F (10-13°C). For most regions, this is between April and June. Make sure the danger of frost has passed and soil moisture is adequate.';
-    } else if (lowerMessage.includes('fertilizer') || lowerMessage.includes('rice')) {
-      return 'For rice cultivation, I recommend using a balanced NPK fertilizer (14-14-14) during planting, followed by urea application during tillering and panicle initiation stages. Organic options include compost and well-decomposed farmyard manure.';
-    } else if (lowerMessage.includes('disease') || lowerMessage.includes('identify')) {
-      return 'To identify crop diseases, look for symptoms like leaf spots, wilting, discoloration, or unusual growth patterns. Common diseases include blight, rust, and powdery mildew. Please describe the symptoms or upload a photo for specific diagnosis.';
-    } else if (lowerMessage.includes('weather') || lowerMessage.includes('forecast')) {
-      return 'Current weather conditions show favorable farming weather with moderate temperatures and adequate rainfall expected. I recommend monitoring soil moisture levels and adjusting irrigation accordingly. Check local weather updates for the next 7 days.';
-    } else if (lowerMessage.includes('organic') || lowerMessage.includes('tips')) {
-      return 'For organic farming: 1) Use compost and green manure, 2) Practice crop rotation, 3) Implement integrated pest management, 4) Maintain soil health with cover crops, 5) Use beneficial insects for natural pest control.';
-    } else if (lowerMessage.includes('scheme') || lowerMessage.includes('govt')) {
-      return 'Current government schemes include PM-KISAN (income support), Soil Health Card Scheme, Pradhan Mantri Fasal Bima Yojana (crop insurance), and various state-specific subsidies for seeds, fertilizers, and equipment.';
-    } else {
-      return "I understand you're asking about farming practices. Could you please be more specific about your crop, location, or the particular challenge you're facing? This will help me provide more targeted advice.";
-    }
-  };
+  const { user } = useAuth();
+  const { detailedForecast } = useWeather();
 
-  const handleSendMessage = () => {
+  const handleSendMessage = async () => {
     if (!inputMessage.trim()) return;
     const userMessage: Message = {
       id: Date.now(),
@@ -80,16 +67,23 @@ export default function AgriAssistantPage() {
     setMessages((prev) => [...prev, userMessage]);
     setInputMessage('');
     setIsTyping(true);
-    setTimeout(() => {
-      const botResponse: Message = {
-        id: Date.now() + 1,
-        text: generateBotResponse(userMessage.text),
-        sender: 'bot',
-        timestamp: new Date(),
-      };
-      setMessages((prev) => [...prev, botResponse]);
+    const botMsgId = Date.now() + 1;
+    setMessages((prev) => [...prev, { id: botMsgId, text: '', sender: 'bot', timestamp: new Date() }]);
+    try {
+      const fullText = await apiService.recommendText({
+        name: user?.name || 'User',
+        location: user?.district || user?.taluk_name || 'Unknown',
+        soil_type: (user as any)?.soil_type || 'Unknown',
+        ndvi: user?.ndvi ?? 0,
+        weather_forecast: detailedForecast || 'Unknown',
+        question: userMessage.text,
+      });
+      setMessages((prev) => prev.map(m => m.id === botMsgId ? { ...m, text: fullText } : m));
+    } catch (e: any) {
+      setMessages((prev) => prev.map(m => m.id === botMsgId ? { ...m, text: e.message || 'Sorry, I could not get a recommendation at this time.' } : m));
+    } finally {
       setIsTyping(false);
-    }, 1500);
+    }
   };
 
   const handlePromptClick = (prompt: string) => {

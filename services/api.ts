@@ -118,6 +118,47 @@ class ApiService {
       body: JSON.stringify({ userId, boundary }),
     });
   }
+
+  // External Recommendation API (streaming)
+  async recommendStream(data: {
+    name: string;
+    location: string;
+    soil_type: string;
+    ndvi: number;
+    weather_forecast: string;
+    question: string;
+  }) {
+    const url = 'https://ai-server-ws-16-8000.ml.iit-ropar.truefoundry.cloud/recommend';
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    if (!response.ok) {
+      throw new Error(`API Error: ${response.statusText}`);
+    }
+    return response.body;
+  }
+
+  async recommendText(data: {
+    name: string;
+    location: string;
+    soil_type: string;
+    ndvi: number;
+    weather_forecast: string;
+    question: string;
+  }) {
+    const url = 'https://ai-server-ws-16-8000.ml.iit-ropar.truefoundry.cloud/recommend';
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    if (!response.ok) {
+      throw new Error(`API Error: ${response.statusText}`);
+    }
+    return response.text();
+  }
 }
 
 export const apiService = new ApiService();
