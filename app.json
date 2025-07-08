@@ -7,9 +7,10 @@
     "icon": "./assets/images/logo.png",
     "scheme": "myapp",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true, 
+    "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.ram-yarsh.boltexponativewind"
     },
     "web": {
       "bundler": "metro",
@@ -24,12 +25,6 @@
     "experiments": {
       "typedRoutes": true
     },
-    "extra": {
-      "router": {},
-      "eas": {
-        "projectId": "7021539e-a5a3-4f5a-a45d-0a7f061b3c8f"
-      }
-    },
     "android": {
       "config": {
         "googleMaps": {
@@ -40,6 +35,12 @@
     },
     "updates": {
       "url": "https://u.expo.dev/7021539e-a5a3-4f5a-a45d-0a7f061b3c8f"
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "7021539e-a5a3-4f5a-a45d-0a7f061b3c8f"
+      }
     }
   }
 }

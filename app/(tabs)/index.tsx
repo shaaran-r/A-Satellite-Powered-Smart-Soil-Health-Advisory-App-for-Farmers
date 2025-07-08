@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, Image, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, Image, KeyboardAvoidingView, Platform, ScrollView, Keyboard, TouchableWithoutFeedback } from 'react-native';
 import { apiService } from '@/services/api';
 import { router } from 'expo-router';
 import { useAuth } from '@/contexts/AuthContext';
@@ -44,20 +44,20 @@ export default function SignupPage() {
 
   return (
     <View style={styles.bgDecor}>
-      {/* Background image */}
+      {/* Background image and decorations OUTSIDE KeyboardAvoidingView */}
       <Image
         source={require('@/assets/images/bg3.jpeg')}
         style={styles.backgroundImage}
         resizeMode="cover"
       />
-      {/* Leafy decorations (simple green shapes) */}
       <View style={styles.leafTopLeft} />
       <View style={styles.leafTopRight} />
       <View style={styles.leafBottomLeft} />
       <View style={styles.leafBottomRight} />
+
       <KeyboardAvoidingView
         style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'position'}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 24}
       >
         <ScrollView
@@ -65,71 +65,76 @@ export default function SignupPage() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <View style={styles.container}>
-            {/* Logo */}
-            <Image source={require('@/assets/images/logo.png')} style={styles.logo} />
-            <Text style={styles.welcome}>Welcome Back</Text>
-            <Text style={styles.subtitle}>Login to your Account.</Text>
-            {/* Username/Mail input */}
-            <View style={styles.inputWrapper}>
-              <MaterialIcons name="person" size={22} color="#166534" style={{ marginRight: 8 }} />
-              <TextInput
-                style={styles.input}
-                placeholder="User Name / Mail"
-                placeholderTextColor="#16653499"
-                value={username}
-                onChangeText={setUsername}
-                autoCapitalize="none"
-              />
-            </View>
-            {/* Phone input */}
-            <View style={styles.inputWrapper}>
-              <MaterialIcons name="phone" size={22} color="#166534" style={{ marginRight: 8 }} />
-              <TextInput
-                style={styles.input}
-                placeholder="Phone Number"
-                placeholderTextColor="#16653499"
-                value={phone}
-                onChangeText={setPhone}
-                keyboardType="phone-pad"
-                autoCapitalize="none"
-              />
-            </View>
-            {/* Password input */}
-            <View style={styles.inputWrapper}>
-              <MaterialIcons name="lock" size={22} color="#166534" style={{ marginRight: 8 }} />
-              <TextInput
-                style={styles.input}
-                placeholder="Password"
-                placeholderTextColor="#16653499"
-                value={password}
-                onChangeText={setPassword}
-                secureTextEntry
-              />
-              <Ionicons name="eye-outline" size={22} color="#166534" style={{ marginLeft: 8 }} />
-            </View>
-            {/* Remember me and Forgot password */}
-            <View style={styles.rowBetween}>
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <Checkbox value={rememberMe} onValueChange={setRememberMe} color={rememberMe ? '#166534' : undefined} />
-                <Text style={styles.rememberMe}> Remember me</Text>
+          <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+            <View style={{ flex: 1 }}>
+              {/* Your inner content here (logo, inputs, buttons, etc.) */}
+              <View style={styles.container}>
+                {/* Logo */}
+                <Image source={require('@/assets/images/logo.png')} style={styles.logo} />
+                <Text style={styles.welcome}>Welcome Back</Text>
+                <Text style={styles.subtitle}>Login to your Account.</Text>
+                {/* Username/Mail input */}
+                <View style={styles.inputWrapper}>
+                  <MaterialIcons name="person" size={22} color="#166534" style={{ marginRight: 8 }} />
+                  <TextInput
+                    style={styles.input}
+                    placeholder="User Name / Mail"
+                    placeholderTextColor="#16653499"
+                    value={username}
+                    onChangeText={setUsername}
+                    autoCapitalize="none"
+                  />
+                </View>
+                {/* Phone input */}
+                <View style={styles.inputWrapper}>
+                  <MaterialIcons name="phone" size={22} color="#166534" style={{ marginRight: 8 }} />
+                  <TextInput
+                    style={styles.input}
+                    placeholder="Phone Number"
+                    placeholderTextColor="#16653499"
+                    value={phone}
+                    onChangeText={setPhone}
+                    keyboardType="phone-pad"
+                    autoCapitalize="none"
+                  />
+                </View>
+                {/* Password input */}
+                <View style={styles.inputWrapper}>
+                  <MaterialIcons name="lock" size={22} color="#166534" style={{ marginRight: 8 }} />
+                  <TextInput
+                    style={styles.input}
+                    placeholder="Password"
+                    placeholderTextColor="#16653499"
+                    value={password}
+                    onChangeText={setPassword}
+                    secureTextEntry
+                  />
+                  <Ionicons name="eye-outline" size={22} color="#166534" style={{ marginLeft: 8 }} />
+                </View>
+                {/* Remember me and Forgot password */}
+                <View style={styles.rowBetween}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <Checkbox value={rememberMe} onValueChange={setRememberMe} color={rememberMe ? '#166534' : undefined} />
+                    <Text style={styles.rememberMe}> Remember me</Text>
+                  </View>
+                  <TouchableOpacity>
+                    <Text style={styles.forgot}>Forgot password?</Text>
+                  </TouchableOpacity>
+                </View>
+                {/* Login button */}
+                <TouchableOpacity style={styles.button} onPress={handleSignup} disabled={loading}>
+                  <Text style={styles.buttonText}>{loading ? 'Signing In...' : 'Login'}</Text>
+                </TouchableOpacity>
+                {/* Sign up link */}
+                <View style={styles.signupRow}>
+                  <Text style={styles.signupText}>Don't have account? </Text>
+                  <TouchableOpacity onPress={() => router.push('/Register')}>
+                    <Text style={styles.signupLink}>Sign up</Text>
+                  </TouchableOpacity>
+                </View>
               </View>
-              <TouchableOpacity>
-                <Text style={styles.forgot}>Forgot password?</Text>
-              </TouchableOpacity>
             </View>
-            {/* Login button */}
-            <TouchableOpacity style={styles.button} onPress={handleSignup} disabled={loading}>
-              <Text style={styles.buttonText}>{loading ? 'Signing In...' : 'Login'}</Text>
-            </TouchableOpacity>
-            {/* Sign up link */}
-            <View style={styles.signupRow}>
-              <Text style={styles.signupText}>Don't have account? </Text>
-              <TouchableOpacity onPress={() => router.push('/Register')}>
-                <Text style={styles.signupLink}>Sign up</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
+          </TouchableWithoutFeedback>
         </ScrollView>
       </KeyboardAvoidingView>
     </View>
