@@ -10,6 +10,7 @@ import {
   FlatList,
   KeyboardAvoidingView,
   Platform,
+  ActivityIndicator,
 } from 'react-native';
 import { Globe, Bot } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -25,6 +26,41 @@ interface Message {
   timestamp: Date;
 }
 
+// Helper to format bot response
+function formatBotResponse(text: string) {
+  // Remove leading/trailing whitespace
+  let cleaned = text.trim();
+  // Remove 'Step 1:' and 'Step 2:' etc.
+  cleaned = cleaned.replace(/Step \d+:/g, '');
+  // Remove stars used for bullets and bold
+  cleaned = cleaned.replace(/\*\*/g, '');
+  // Replace numbered bullets with bold
+  cleaned = cleaned.replace(/^(\d+)\./gm, (_, n) => `\n\n${n}. `);
+  // Replace dashes with bullets
+  cleaned = cleaned.replace(/^\s*-\s+/gm, '\n• ');
+  // Replace double newlines with paragraph breaks
+  cleaned = cleaned.replace(/\n{2,}/g, '\n\n');
+  // Bold lines that end with a colon (as section headers)
+  cleaned = cleaned.replace(/(^|\n)([A-Za-z ]+):/g, (m, p1, p2) => `\n@@BOLD@@${p2}:@@END@@`);
+  // Bold Ram bhai
+  cleaned = cleaned.replace(/(Ram bhai)/g, '@@BOLD@@$1@@END@@');
+  // Remove extra newlines at start
+  cleaned = cleaned.replace(/^\n+/, '');
+  // Split by @@BOLD@@ and @@END@@ to render bold
+  const parts = cleaned.split(/(@@BOLD@@|@@END@@)/g);
+  let bold = false;
+  return parts.map((part, i) => {
+    if (part === '@@BOLD@@') { bold = true; return null; }
+    if (part === '@@END@@') { bold = false; return null; }
+    if (part === '\n') return '\n';
+    return (
+      <Text key={i} style={bold ? { fontWeight: 'bold', color: '#166534' } : {}}>
+        {part}
+      </Text>
+    );
+  });
+}
+
 export default function AgriAssistantPage() {
   const [inputMessage, setInputMessage] = useState('');
   const [messages, setMessages] = useState<Message[]>([{
@@ -34,7 +70,18 @@ export default function AgriAssistantPage() {
     timestamp: new Date(),
   }]);
   const [isTyping, setIsTyping] = useState(false);
+  const [loadingDots, setLoadingDots] = useState('.');
   const messagesEndRef = useRef<ScrollView>(null);
+
+  // Animate loading dots when isTyping
+  useEffect(() => {
+    if (!isTyping) return;
+    setLoadingDots('.');
+    const interval = setInterval(() => {
+      setLoadingDots(prev => (prev.length >= 3 ? '.' : prev + '.'));
+    }, 500);
+    return () => clearInterval(interval);
+  }, [isTyping]);
 
   const suggestedPrompts = [
     'Best fertilizer for rice',
@@ -135,7 +182,7 @@ export default function AgriAssistantPage() {
                     <Bot size={28} color="#fff" />
                   </View>
                   <View style={styles.botMsgBubble}>
-                    <Text style={styles.botMsgText}>{msg.text}</Text>
+                    <Text style={styles.botMsgText}>{formatBotResponse(msg.text)}</Text>
                   </View>
                 </>
               ) : (
@@ -151,7 +198,13 @@ export default function AgriAssistantPage() {
                 <Bot size={28} color="#fff" />
               </View>
               <View style={styles.botMsgBubble}>
-                <Text style={styles.botMsgText}>...</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                  <ActivityIndicator size="small" color="#166534" style={{ marginRight: 6 }} />
+                  <Text style={styles.botMsgText}>
+                    <Text style={{fontStyle: 'italic', color: '#166534'}}>Searching</Text>
+                    <Text style={{fontWeight: 'bold', color: '#166534'}}>{loadingDots}</Text>
+                  </Text>
+                </View>
               </View>
             </View>
           )}
