@@ -116,16 +116,19 @@ export default function AgriAssistantPage() {
     setIsTyping(true);
     const botMsgId = Date.now() + 1;
     setMessages((prev) => [...prev, { id: botMsgId, text: '', sender: 'bot', timestamp: new Date() }]);
+    let accumulated = '';
     try {
-      const fullText = await apiService.recommendText({
+      await apiService.recommendStreamText({
         name: user?.name || 'User',
         location: user?.district || user?.taluk_name || 'Unknown',
         soil_type: (user as any)?.soil_type || 'Unknown',
         ndvi: user?.ndvi ?? 0,
         weather_forecast: detailedForecast || 'Unknown',
         question: userMessage.text,
+      }, (chunk) => {
+        accumulated += chunk;
+        setMessages((prev) => prev.map(m => m.id === botMsgId ? { ...m, text: accumulated } : m));
       });
-      setMessages((prev) => prev.map(m => m.id === botMsgId ? { ...m, text: fullText } : m));
     } catch (e: any) {
       setMessages((prev) => prev.map(m => m.id === botMsgId ? { ...m, text: e.message || 'Sorry, I could not get a recommendation at this time.' } : m));
     } finally {

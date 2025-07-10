@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { useAuth } from '@/contexts/AuthContext';
+import { useWeather } from '@/contexts/weatherContext';
 import {
   View,
   Text,
@@ -27,6 +29,8 @@ const screenWidth = Dimensions.get('window').width;
 export default function AnalyticsPage() {
   const { language } = useLanguage();
   const [selectedPeriod, setSelectedPeriod] = useState('30d');
+  const { user } = useAuth();
+  const { detailedForecast, insight, loading, error } = useWeather();
 
   // Sample NDVI data
   const ndviData = {
@@ -149,10 +153,10 @@ export default function AnalyticsPage() {
                 {language === 'ta' ? 'சராசரி NDVI' : 'Avg NDVI'}
               </Text>
             </View>
-            <Text style={styles.metricValue}>0.45</Text>
+            <Text style={styles.metricValue}>{user?.ndvi?.toFixed(2)}</Text>
             <View style={styles.metricChange}>
               <TrendingUp size={12} color="#22c55e" />
-              <Text style={[styles.changeText, { color: '#22c55e' }]}>+12%</Text>
+              <Text style={[styles.changeText, { color: '#22c55e' }]}>-%</Text>
             </View>
           </View>
 
@@ -160,13 +164,13 @@ export default function AnalyticsPage() {
             <View style={styles.metricHeader}>
               <Droplets size={20} color="#3b82f6" />
               <Text style={styles.metricLabel}>
-                {language === 'ta' ? 'நீர் பயன்பாடு' : 'Water Usage'}
+                {language === 'ta' ? 'நீர் பயன்பாடு' : 'Water Index'}
               </Text>
             </View>
-            <Text style={styles.metricValue}>115L</Text>
+            <Text style={styles.metricValue}>{user?.ndwi?.toFixed(2)}</Text>
             <View style={styles.metricChange}>
               <TrendingDown size={12} color="#ef4444" />
-              <Text style={[styles.changeText, { color: '#ef4444' }]}>-8%</Text>
+              <Text style={[styles.changeText, { color: '#ef4444' }]}>-%</Text>
             </View>
           </View>
 

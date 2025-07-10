@@ -204,8 +204,18 @@ export default function FarmMapPage() {
                 fillColor="rgba(34, 197, 94, 0.2)"
               />
             ))}
+          {/* NDVI Score Marker at boundary centroid */}
+          {visibleLayers.ndvi && boundaries[0] && boundaries[0].length > 2 && typeof indices?.ndvi === 'number' && (
+            <Marker coordinate={getCentroid(boundaries[0])} anchor={{x:0.5, y:0.5}}>
+              <View style={styles.ndviMarker}>
+                <Text style={styles.ndviMarkerLabel}>NDVI</Text>
+                <Text style={styles.ndviMarkerValue}>{indices.ndvi.toFixed(3)}</Text>
+              </View>
+            </Marker>
+          )}
         </MapView>
       )}
+      {/* NDVI Score Overlay */}
       {isLoading && (
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
           <Text>{language === 'ta' ? 'வரைபடம் ஏற்றப்படுகிறது...' : 'Loading map...'}</Text>
@@ -380,6 +390,19 @@ export default function FarmMapPage() {
   );
 }
 
+// Helper to get centroid of polygon
+function getCentroid(coords: Array<{ latitude: number; longitude: number }>) {
+  let lat = 0, lng = 0;
+  coords.forEach(c => {
+    lat += c.latitude;
+    lng += c.longitude;
+  });
+  return {
+    latitude: lat / coords.length,
+    longitude: lng / coords.length,
+  };
+}
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -497,4 +520,70 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
   },
+  ndviOverlay: {
+    position: 'absolute',
+    top: 60, // Move higher so it's above layer controls
+    left: 20,
+    backgroundColor: '#ffffffee',
+    borderRadius: 10,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2, // Stronger shadow
+    shadowRadius: 6,
+    elevation: 6, // Higher elevation
+    zIndex: 100,
+    borderWidth: 1,
+    borderColor: '#22c55e', // Green border for contrast
+    gap: 8,
+  },
+  ndviOverlayLabel: {
+    fontSize: 14,
+    color: '#22c55e',
+    fontWeight: 'bold',
+    marginRight: 8,
+  },
+  ndviOverlayValue: {
+    fontSize: 16,
+    color: '#22c55e',
+    fontWeight: 'bold',
+  },
+  ndviMarker: {
+    backgroundColor: '#ffffff',
+    borderRadius: 20,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderWidth: 1,
+    borderColor: '#22c55e',
+    alignItems: 'center',
+    justifyContent: 'center',
+    minWidth: 60,
+    minHeight: 40,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    elevation: 4,
+    flexDirection: 'column',
+  },
+  
+  ndviMarkerLabel: {
+    fontSize: 8,
+    color: '#22c55e',
+    fontWeight: '600',
+    lineHeight: 12,
+    marginBottom: 2,
+  },
+  
+  ndviMarkerValue: {
+    fontSize: 14,
+    color: '#22c55e',
+    fontWeight: '700',
+    lineHeight: 18,
+  },
+  
+  
 });
