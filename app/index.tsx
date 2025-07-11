@@ -1,14 +1,26 @@
 import React, { useState } from 'react';
 import {
-  View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, Image, KeyboardAvoidingView,
-  Platform, ScrollView, Keyboard, TouchableWithoutFeedback, ActivityIndicator
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  Alert,
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  Keyboard,
+  TouchableWithoutFeedback,
+  ActivityIndicator,
+  ImageBackground,
 } from 'react-native';
 import { apiService } from '@/services/api';
 import { router } from 'expo-router';
 import { useAuth } from '@/contexts/AuthContext';
 import Checkbox from 'expo-checkbox';
-import { Ionicons, MaterialIcons } from '@expo/vector-icons';
-import { BlurView } from 'expo-blur';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 
 export default function SignupPage() {
   const [username, setUsername] = useState('');
@@ -20,7 +32,7 @@ export default function SignupPage() {
 
   const handleSignup = async () => {
     if (!username || !phone || !password) {
-      Alert.alert('Error', 'All fields are required');
+      Alert.alert('Missing Fields', 'Please fill out all the information.');
       return;
     }
     setLoading(true);
@@ -29,176 +41,170 @@ export default function SignupPage() {
       if (res.success) {
         if (res.alreadyExists) {
           await login(res.userId);
-          Alert.alert('Success', 'Logged IN!', [
-            { text: 'OK', onPress: () => router.push('./home') }
+          Alert.alert('Welcome Back!', 'You are successfully logged in!', [
+            { text: 'OK', onPress: () => router.push('./home') },
           ]);
         } else {
-          Alert.alert('Error', 'Invalid details. Please check your username and password.');
+          Alert.alert('Invalid Credentials', 'Please check your details again.');
         }
       } else {
-        Alert.alert('Error', res.error || 'SignIn failed');
+        Alert.alert('Signup Failed', res.error || 'Something went wrong.');
       }
     } catch (e: any) {
-      Alert.alert('Error', e.message || 'SignIn failed');
+      Alert.alert('Error', e.message || 'Something went wrong.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <View style={styles.bgDecor}>
-      <Image
-        source={require('@/assets/images/bg3.jpeg')}
-        style={styles.backgroundImage}
-        resizeMode="cover"
-      />
-      {/* Gradient Overlay */}
-      <View style={styles.overlay} />
+    <ImageBackground source={require('@/assets/images/bg3.jpeg')} style={{ flex: 1 }} resizeMode="cover">
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-            <View style={styles.centered}>
-              <BlurView intensity={100} tint="light" style={styles.loginCard}>
-                <Image source={require('@/assets/images/logo.png')} style={styles.logo} />
-                <Text style={styles.welcome}>Hello Gen-Z 🌿</Text>
-                <Text style={styles.subtitle}>Sign in to explore your smart farm!</Text>
+            <View style={styles.card}>
+              <Image source={require('@/assets/images/logo.png')} style={styles.logo} />
+              <Text style={styles.title}>Grow with Tech 🌱</Text>
+              <Text style={styles.subtitle}>Smart Agriculture Login</Text>
 
-                <View style={styles.inputWrapper}>
-                  <MaterialIcons name="person" size={22} color="#16a34a" style={styles.icon} />
-                  <TextInput
-                    style={styles.input}
-                    placeholder="Username or Email"
-                    placeholderTextColor="#16653488"
-                    value={username}
-                    onChangeText={setUsername}
-                  />
+              <View style={styles.inputBox}>
+                <MaterialCommunityIcons name="account" size={24} color="#166534" />
+                <TextInput
+                  style={styles.input}
+                  placeholder="Username or Email"
+                  value={username}
+                  onChangeText={setUsername}
+                  placeholderTextColor="#16653488"
+                />
+              </View>
+
+              <View style={styles.inputBox}>
+                <MaterialCommunityIcons name="cellphone" size={24} color="#166534" />
+                <TextInput
+                  style={styles.input}
+                  placeholder="Phone Number"
+                  keyboardType="phone-pad"
+                  value={phone}
+                  onChangeText={setPhone}
+                  placeholderTextColor="#16653488"
+                />
+              </View>
+
+              <View style={styles.inputBox}>
+                <MaterialCommunityIcons name="lock" size={24} color="#166534" />
+                <TextInput
+                  style={styles.input}
+                  placeholder="Password"
+                  secureTextEntry
+                  value={password}
+                  onChangeText={setPassword}
+                  placeholderTextColor="#16653488"
+                />
+                <Ionicons name="eye-outline" size={22} color="#16653488" />
+              </View>
+
+              <View style={styles.optionsRow}>
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                  <Checkbox value={rememberMe} onValueChange={setRememberMe} color="#22c55e" />
+                  <Text style={styles.optionText}> Remember Me</Text>
                 </View>
-
-                <View style={styles.inputWrapper}>
-                  <MaterialIcons name="phone" size={22} color="#16a34a" style={styles.icon} />
-                  <TextInput
-                    style={styles.input}
-                    placeholder="Phone Number"
-                    placeholderTextColor="#16653488"
-                    keyboardType="phone-pad"
-                    value={phone}
-                    onChangeText={setPhone}
-                  />
-                </View>
-
-                <View style={styles.inputWrapper}>
-                  <MaterialIcons name="lock" size={22} color="#16a34a" style={styles.icon} />
-                  <TextInput
-                    style={styles.input}
-                    placeholder="Password"
-                    placeholderTextColor="#16653488"
-                    value={password}
-                    onChangeText={setPassword}
-                    secureTextEntry
-                  />
-                  <Ionicons name="eye-outline" size={22} color="#16653488" />
-                </View>
-
-                <View style={styles.rowBetween}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                    <Checkbox value={rememberMe} onValueChange={setRememberMe} color="#22c55e" />
-                    <Text style={styles.rememberMe}> Remember me</Text>
-                  </View>
-                  <TouchableOpacity>
-                    <Text style={styles.forgot}>Forgot password?</Text>
-                  </TouchableOpacity>
-                </View>
-
-                <TouchableOpacity
-                  style={[styles.button, loading && { backgroundColor: '#14532d' }]}
-                  onPress={handleSignup}
-                  disabled={loading}
-                >
-                  {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Login</Text>}
+                <TouchableOpacity>
+                  <Text style={styles.optionLink}>Forgot?</Text>
                 </TouchableOpacity>
+              </View>
 
-                <View style={styles.signupRow}>
-                  <Text style={styles.signupText}>Don't have an account?</Text>
-                  <TouchableOpacity onPress={() => router.push('/Register')}>
-                    <Text style={styles.signupLink}> Sign up</Text>
-                  </TouchableOpacity>
-                </View>
-              </BlurView>
+              <TouchableOpacity
+                style={[styles.loginBtn, loading && { backgroundColor: '#14532d' }]}
+                onPress={handleSignup}
+                disabled={loading}
+              >
+                {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.loginText}>Login</Text>}
+              </TouchableOpacity>
+
+              <View style={styles.footerRow}>
+                <Text style={styles.optionText}>Don't have an account?</Text>
+                <TouchableOpacity onPress={() => router.push('/Register')}>
+                  <Text style={styles.signupLink}> Sign up</Text>
+                </TouchableOpacity>
+              </View>
             </View>
           </TouchableWithoutFeedback>
         </ScrollView>
       </KeyboardAvoidingView>
-    </View>
+    </ImageBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  bgDecor: { flex: 1, backgroundColor: '#f0fdf4' },
-  backgroundImage: { position: 'absolute', width: '100%', height: '100%' },
-  overlay: {
-    position: 'absolute',
+  scroll: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
+  card: {
     width: '100%',
-    height: '100%',
-    backgroundColor: 'rgba(22, 101, 52, 0.25)',
-  },
-  centered: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    minHeight: 700,
-    padding: 20,
-  },
-  logo: { width: 80, height: 80, resizeMode: 'contain', marginBottom: 20 },
-  welcome: { fontSize: 28, fontWeight: '800', color: '#14532d', marginBottom: 8 },
-  subtitle: { fontSize: 16, color: '#166534cc', marginBottom: 20, textAlign: 'center' },
-  loginCard: {
-    width: '100%',
-    maxWidth: 400,
-    borderRadius: 24,
-    padding: 26,
-    backgroundColor: 'rgba(255,255,255,0.7)',
-    overflow: 'hidden',
+    maxWidth: 420,
+    padding: 30,
+    borderRadius: 30,
+    backgroundColor: '#ffffffcc',
     shadowColor: '#000',
-    shadowOpacity: 0.2,
+    shadowOpacity: 0.1,
     shadowRadius: 10,
   },
-  inputWrapper: {
+  logo: {
+    width: 80,
+    height: 80,
+    resizeMode: 'contain',
+    alignSelf: 'center',
+    marginBottom: 20,
+  },
+  title: {
+    fontSize: 26,
+    fontWeight: '800',
+    color: '#14532d',
+    textAlign: 'center',
+  },
+  subtitle: {
+    fontSize: 16,
+    color: '#166534cc',
+    textAlign: 'center',
+    marginBottom: 24,
+  },
+  inputBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#e0fce5',
-    borderRadius: 14,
+    backgroundColor: '#ecfdf5',
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: '#bbf7d0',
     paddingHorizontal: 14,
     marginBottom: 16,
     height: 54,
-    borderWidth: 1,
-    borderColor: '#bef264',
   },
-  icon: { marginRight: 8 },
-  input: { flex: 1, fontSize: 16, color: '#166534' },
-  rowBetween: {
+  input: {
+    flex: 1,
+    fontSize: 16,
+    paddingLeft: 10,
+    color: '#166534',
+  },
+  optionsRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'center',
     marginBottom: 20,
   },
-  rememberMe: { fontSize: 15, color: '#14532d' },
-  forgot: { fontWeight: 'bold', color: '#166534' },
-  button: {
+  optionText: { fontSize: 15, color: '#14532d' },
+  optionLink: { fontWeight: 'bold', color: '#166534' },
+  loginBtn: {
     backgroundColor: '#16a34a',
     padding: 16,
-    borderRadius: 26,
+    borderRadius: 30,
     alignItems: 'center',
-    marginTop: 10,
   },
-  buttonText: { fontSize: 18, fontWeight: 'bold', color: '#fff' },
-  signupRow: { flexDirection: 'row', justifyContent: 'center', marginTop: 20 },
-  signupText: { fontSize: 15, color: '#166534' },
+  loginText: { fontSize: 18, fontWeight: 'bold', color: '#fff' },
+  footerRow: { flexDirection: 'row', justifyContent: 'center', marginTop: 20 },
   signupLink: { fontWeight: 'bold', fontSize: 15, color: '#166534', textDecorationLine: 'underline' },
 });
 
-// Hide bottom tab bar
 export const options = {
   tabBarStyle: { display: 'none' },
   tabBarButton: () => null,

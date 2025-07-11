@@ -379,7 +379,16 @@ export default function FarmMapPage() {
             {language === 'ta' ? 'பதிவிறக்கம்' : 'Download'}
           </Text>
         </TouchableOpacity>
-        <TouchableOpacity style={[styles.actionButton, styles.secondaryButton]}>
+        <TouchableOpacity style={[styles.actionButton, styles.secondaryButton]} onPress={async () => {
+          if (!userId || !boundaries[0]) return;
+          try {
+            const res = await apiService.getNDVIhotspot(userId, boundaries[0]);
+            Alert.alert('NDVI Hotspot', JSON.stringify(res));
+          } catch (e) {
+            const errMsg = e instanceof Error ? e.message : 'Failed to fetch NDVI hotspot';
+            Alert.alert('Error', errMsg);
+          }
+        }}>
           <Layers size={16} color="#374151" />
           <Text style={[styles.actionButtonText, { color: '#374151' }]}>
             {language === 'ta' ? 'அடுக்குகள்' : 'Layers'}
@@ -553,14 +562,14 @@ const styles = StyleSheet.create({
   },
   ndviMarker: {
     backgroundColor: '#ffffff',
-    borderRadius: 20,
+    borderRadius: 10,
     paddingVertical: 6,
     paddingHorizontal: 10,
     borderWidth: 1,
     borderColor: '#22c55e',
     alignItems: 'center',
     justifyContent: 'center',
-    minWidth: 60,
+    width:120,
     minHeight: 40,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },

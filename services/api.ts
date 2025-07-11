@@ -40,9 +40,11 @@ class ApiService {
   }
 
   // NDVI and Satellite Data
-  async getNDVIData(farmId: string, dateRange?: { start: string; end: string }) {
-    const params = dateRange ? `?start=${dateRange.start}&end=${dateRange.end}` : '';
-    return this.makeRequest(`/farms/${farmId}/ndvi${params}`);
+  async getNDVIhotspot(userId: string, boundary: Array<{ latitude: number; longitude: number }>) {
+    return this.makeRequest('/ndvi/hotspot', {
+      method: 'POST',
+      body: JSON.stringify({ userId, boundary }),
+    });
   }
  
   // Soil Information
