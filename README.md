@@ -32,32 +32,8 @@ Powered by **satellite remote sensing**, **NDVI/NDWI/BSI indices**, and **AI-dri
 | 🌐 Bilingual UX                     | Fully translated Tamil-English UI                                           |
 | 🗺️ Interactive Map                 | Zoomable satellite view of user's farm with polygon overlays and insights  |
 | 🔔 Alerts & Monitoring              | Notifies farmers of vegetation loss, water stress, and soil dryness        |
-
----
-
-## 🧪 Indices Used
-
-| Index | Full Form                          | Purpose                               |
-|-------|------------------------------------|---------------------------------------|
-| NDVI  | Normalized Difference Vegetation Index | Detects plant health                  |
-| NDWI  | Normalized Difference Water Index     | Detects soil moisture / water content |
-| BSI   | Bare Soil Index                      | Detects exposed soil areas            |
-| SBI   | Soil Brightness Index                | Identifies degraded or eroded soil    |
-| NMDI  | Normalized Multiband Drought Index   | Used in dryness and drought analysis  |
-
----
-team_16-main/
-│
-├── android/                  # Native Android files
-├── assets/                   # Images, fonts
-├── components/               # UI components (cards, toggles, loaders)
-├── screens/                  # Screen UIs (Home, Map, Profile)
-├── services/                 # API handlers (GEE, Firebase, Soil AI)
-├── locales/                  # Tamil/English translation files
-├── app.json                  # Expo configuration
-├── package.json              # Dependencies
-├── tsconfig.json             # TypeScript settings
-└── README.md                 # This file
+| 🧠 LLM-Based Agri Assistant         | Gives live advisory + schemes based on user’s soil status                  |
+| 💳 Soil Credit Scoring             | Predicts loan eligibility and support schemes based on land quality        |
 
 ---
 
@@ -68,6 +44,16 @@ team_16-main/
 - **Geospatial**: Sentinel-2 SR imagery (10m resolution), TN-GIS  
 - **AI & Vision**: CNN-based soil type classification from images  
 - **UX**: Tamil-English i18n, responsive map, smooth cards & buttons (Gen-Z ready)  
+
+---
+
+## 🙌 How It Helps Farmers
+
+- 🚜 Instant and low-cost soil diagnostics
+- 📈 Boosts productivity by suggesting the **right crop for the right soil**
+- 💸 Financial aid made easier through automated eligibility checks
+- 🌾 Promotes sustainable practices with smart LLM recommendations
+- 🗺️ Farmer-friendly UI in local languages (Tamil & English)
 
 ---
 
