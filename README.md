@@ -1,8 +1,4 @@
-# 🌱 Smart Soil Sentinel - Team 16 🚀
-
-**A Satellite-Powered Soil Health & Advisory App for Farmers**
-
----
+# 🌱 A Satellite-Powered Smart Soil Health & Advisory App for Farmers🚀
 
 ## 🧠 Overview
 
