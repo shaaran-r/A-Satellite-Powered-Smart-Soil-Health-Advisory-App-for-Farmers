@@ -2,7 +2,7 @@
 
 ## 🧠 Overview
 
-**Smart Soil Sentinel** is an innovative mobile application that empowers farmers by providing real-time, location-specific soil quality analysis and agricultural recommendations **without using any IoT devices or external soil test kits**.
+**YARSH** is an innovative mobile application that empowers farmers by providing real-time, location-specific soil quality analysis and agricultural recommendations **without using any IoT devices or external soil test kits**.
 
 Powered by **satellite remote sensing**, **NDVI/NDWI/BSI indices**, and **AI-driven insights**, this app revolutionizes the way farmers understand their land and take actionable decisions – all from their smartphone.
 
