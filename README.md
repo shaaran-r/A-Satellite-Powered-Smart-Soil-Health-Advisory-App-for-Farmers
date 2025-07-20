@@ -109,6 +109,90 @@ Powered by **satellite remote sensing**, **NDVI/NDWI/BSI indices**, and **AI-dri
 
 ---
 
+## 🌐 Useful Resources & Tools
+
+Here are the key platforms, datasets, and APIs that power our innovation in satellite-driven soil analysis and AI-based farmer advisory.
+
+---
+
+### 🛰️ Geospatial & Satellite Data Platforms
+
+| Tool / Website | Purpose | Link |
+|----------------|---------|------|
+| 🌍 **Google Earth Engine** | High-scale NDVI, vegetation, and spectral analysis | [Visit Site](https://developers.google.com/earth-engine) |
+| 🛰️ **Sentinel-2 (Copernicus Hub)** | Access multispectral data for soil & crop monitoring | [Visit Site](https://scihub.copernicus.eu/dhus) |
+| 🌐 **USGS EarthExplorer** | Download Landsat, DEM, and global remote sensing data | [Visit Site](https://earthexplorer.usgs.gov/) |
+| 🗺️ **TNGIS – Tamil Nadu GIS Portal** | Tamil Nadu land plot boundaries & cadastral maps | [Visit Site](https://tngis.tn.gov.in/) |
+
+> 💡 **Use Case:** Extract farmer-specific plot boundaries from TNGIS, clip Sentinel-2 imagery in Earth Engine, and compute indices like NDVI, NDWI, and soil type for that region.
+
+---
+
+### 🌱 Soil, Crop & Agronomy Knowledge
+
+| Source | Description | Link |
+|--------|-------------|------|
+| 🌱 **SoilGrids (ISRIC)** | Global soil property maps (pH, organic carbon, etc.) | [Visit Site](https://soilgrids.org/) |
+| 🧪 **NBSS&LUP – ICAR Soil Atlas** | Indian soil classification and fertility zones | [Visit Site](https://www.nbsslup.in/) |
+| 📚 **ICAR Portal** | Government agronomy research and crop guidelines | [Visit Site](https://icar.org.in/) |
+
+> 🔍 **Use Case:** Determine the best crops and treatments based on the classified soil type and estimated pH from Earth observation data.
+
+---
+
+### 🌦️ Weather APIs & Forecast Systems
+
+| Tool | Purpose | Link |
+|------|---------|------|
+| ☁️ **OpenWeatherMap API** | 5-day forecasts, rainfall warnings, UV, and temperature | [Visit Site](https://openweathermap.org/api) |
+| ⚡ **IMD – Indian Meteorological Department** | Official rainfall & agro-weather bulletins | [Visit Site](https://mausam.imd.gov.in/) |
+
+> 🌧️ **Weather-Linked Advisory:** Alert farmers about fertilizer application, pest sprays, or sowing delays based on upcoming weather.
+
+---
+
+### 💳 Financial Support & Government Schemes
+
+| Scheme | Description | Link |
+|--------|-------------|------|
+| 💳 **PM-Kisan KCC** | Credit access via Kisan Credit Card (KCC) | [Visit Site](https://pmkisan.gov.in/kcc.aspx) |
+| 🏗️ **Agri Infrastructure Fund (AIF)** | Capital support for post-harvest and storage infra | [Visit Site](https://agriinfra.dac.gov.in/) |
+| 🌾 **TN Crop Loan Scheme** | Regional support for Tamil Nadu farmers | [Visit Site](https://www.agri.tn.gov.in/Home/Schemes) |
+
+> 💰 **Used in Credit Engine:** Farmers’ land quality determines loan eligibility, and they're shown real-time matching schemes.
+
+---
+
+### 🤖 AI & Model Deployment Tools
+
+| Tool | Description | Link |
+|------|-------------|------|
+| 🧠 **Hugging Face Transformers** | Build and fine-tune LLMs for agri-advisory | [Visit Site](https://huggingface.co/transformers/) |
+| 🧾 **OpenAI GPT API** | Generate advisory responses from a tuned LLM | [Visit Site](https://platform.openai.com/docs) |
+| 🧩 **LangChain** | Framework for building AI apps with memory, retrieval, and chaining | [Visit Site](https://www.langchain.com/) |
+
+> 🗣️ **Agri LLM Usage:** Combines real-time land data with retrieval-augmented generation (RAG) to answer farmer-specific queries.
+
+---
+
+### 📦 Developer APIs & Docs (Optional Integrations)
+
+- 🔐 [Firebase Authentication](https://firebase.google.com/docs/auth)
+- 📍 [Mapbox / Google Maps SDK](https://docs.mapbox.com/react-native/) – For farm boundary visualizations
+- 📊 [Chart.js / Recharts](https://recharts.org/en-US) – NDVI and soil index trend graphs
+
+---
+
+## 💡 How We Use These
+
+> All data sources above are integrated into the platform in an **end-to-end AI pipeline**, where:
+> 1. 🌐 Land boundaries are extracted via TNGIS.
+> 2. 🛰️ Satellite data is clipped and processed via Earth Engine.
+> 3. 📊 Soil, crop, and NDVI insights are extracted.
+> 4. 🤖 Agri LLM gives advisory based on land status.
+> 5. 💳 Credit score is generated and linked to subsidy portals.
+
+---
 ## ⚙️ Installation
 
 ### 📦 Prerequisites
