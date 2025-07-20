@@ -1,4 +1,4 @@
-# 🌱 A Satellite-Powered Smart Soil Health & Advisory App for Farmers🚀
+#🌱 A Satellite-Powered Smart Soil Health & Advisory App for Farmers🚀
 
 ## 🧠 Overview
 
