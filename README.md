@@ -209,3 +209,13 @@ git clone https://github.com/team16/smart-soil-sentinel.git
 cd smart-soil-sentinel
 npm install
 expo start
+```
+Backend setup 
+```bash
+cd backend
+npm install
+npm install dotenv
+pip install earthengine-api geemap rasterio pillow numpy
+node server.js
+```
+
