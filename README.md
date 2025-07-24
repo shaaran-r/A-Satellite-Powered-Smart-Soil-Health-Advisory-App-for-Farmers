@@ -9,6 +9,17 @@ Powered by **satellite remote sensing**, **NDVI/NDWI/BSI indices**, and **AI-dri
 > 📡 One GPS point is all we need to deliver soil intelligence to your field.
 
 ---
+# 📱 Android Application - APK Release
+
+This repository contains the APK release of the Android application.
+
+## 🔗 APK Download
+
+Click the link below to download the latest version of the APK:
+
+👉 [Download APK](https://drive.google.com/file/d/1doPksxNl8JvBrsH_cYQp8iGVy5nOPUE4/view?usp=sharing)
+
+---
 
 ## 🔥 Why It Matters
 
