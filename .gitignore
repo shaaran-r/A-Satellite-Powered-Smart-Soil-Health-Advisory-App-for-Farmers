@@ -34,3 +34,5 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 /backend/firebase.json
+services/firebase.json 
+services/firebase.json 
