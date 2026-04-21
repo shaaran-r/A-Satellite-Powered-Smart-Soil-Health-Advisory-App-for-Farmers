@@ -36,3 +36,5 @@ yarn-error.*
 /backend/firebase.json
 services/firebase.json 
 services/firebase.json 
+services/firebase.json 
+backend/firebase.json 
